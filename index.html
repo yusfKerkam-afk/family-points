@@ -1746,12 +1746,20 @@
       const input = document.getElementById('chat-input');
       const message = input.value.trim();
       if (!message) return;
-      await db.from('family_chat').insert([{
+      if (!currentUser) return showToast('Bitte zuerst neu einloggen.', true);
+
+      const { error } = await db.from('family_chat').insert([{
         user_name: getDisplayName(currentUser.email),
         message: message,
         reactions: {}
       }]);
+
+      if (error) {
+        return showToast('Chat-Fehler: ' + error.message, true);
+      }
+
       input.value = '';
+      await loadAllData();
     });
 
     async function toggleReaction(event, messageId, emoji) {
