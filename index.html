@@ -1617,7 +1617,8 @@
       renderActivityFeed();
       knownTaskIds = new Set(allTasks.map(t => String(t.id)));
 
-      const { data: chatData } = await db.from('family_chat').select('*').order('created_at', { ascending: true }).limit(50);
+      const { data: chatData } = await db.from('family_chat').select('*').order('created_at', { ascending: false }).limit(50);
+if (chatData) chatData.reverse();
       chatMessages = (chatData || []).map(m => {
         if (!m.reactions || typeof m.reactions !== 'object') m.reactions = {};
         return m;
