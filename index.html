@@ -75,6 +75,32 @@
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
     }
 
+    /* SMOOTH MODAL TRANSITION FÜR MOBILGERÄTE */
+    .modal-smooth {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 190ms cubic-bezier(0.32, 0.72, 0, 1);
+      will-change: opacity;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+    }
+    .modal-smooth.modal-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-smooth .modal-sheet {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.975);
+      transition: transform 210ms cubic-bezier(0.32, 0.72, 0, 1), opacity 190ms cubic-bezier(0.32, 0.72, 0, 1);
+      will-change: transform, opacity;
+      -webkit-transform: translate3d(0, 14px, 0) scale(0.975);
+    }
+    .modal-smooth.modal-open .modal-sheet {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      -webkit-transform: translate3d(0, 0, 0) scale(1);
+    }
+
     /* EDLES PROFIL-FENSTER DESIGN */
     .profile-card-luxury {
       background:
@@ -124,12 +150,12 @@
 
     /* PODEST ANIMATION */
     @keyframes podiumRise {
-      0% { opacity: 0; transform: translateY(28px) scale(0.92); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.94); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    .podium-step-1 { animation: podiumRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
-    .podium-step-2 { animation: podiumRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
-    .podium-step-3 { animation: podiumRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
+    .podium-step-1 { animation: podiumRise 0.45s cubic-bezier(0.32, 0.72, 0, 1) 0.08s both; will-change: transform, opacity; }
+    .podium-step-2 { animation: podiumRise 0.45s cubic-bezier(0.32, 0.72, 0, 1) 0.18s both; will-change: transform, opacity; }
+    .podium-step-3 { animation: podiumRise 0.45s cubic-bezier(0.32, 0.72, 0, 1) 0.28s both; will-change: transform, opacity; }
 
     /* SANFTE HOVER- & TAP-ÜBERGÄNGE */
     .smooth-btn {
@@ -292,8 +318,8 @@
   </div>
 
   <!-- MONATSSIEGER & PODEST MODAL -->
-  <div id="winner-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="closeWinnerModal()">
-    <div class="glass-card w-full max-w-lg p-6 sm:p-7 rounded-3xl relative fade-in text-center border border-amber-400/50" onclick="event.stopPropagation()">
+  <div id="winner-modal" class="modal-smooth fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4" onclick="closeWinnerModal()">
+    <div class="modal-sheet glass-card w-full max-w-lg p-6 sm:p-7 rounded-3xl relative text-center border border-amber-400/50" onclick="event.stopPropagation()">
       <div class="text-4xl mb-2">👑</div>
       <h3 id="winner-modal-title" class="text-lg sm:text-xl font-extrabold text-amber-300 mb-1">Monats-Siegerehrung & Coins!</h3>
       <p id="winner-modal-subtitle" class="text-xs text-slate-400 mb-5"></p>
@@ -937,6 +963,7 @@
     let selectedCustomTaskPoints = 15;
     let selectedTodoCustomPoints = 15;
     let activityFilter = 'all';
+    let winnerModalCloseTimer = null;
 
     let knownTaskIds = null;
     let knownChatIds = null;
@@ -1072,8 +1099,31 @@
       document.getElementById('changelog-modal').classList.add('hidden');
     }
 
+    function showWinnerModal() {
+      const modal = document.getElementById('winner-modal');
+      if (winnerModalCloseTimer) {
+        clearTimeout(winnerModalCloseTimer);
+        winnerModalCloseTimer = null;
+      }
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modal.classList.add('modal-open');
+        });
+      });
+    }
+
     function closeWinnerModal() {
-      document.getElementById('winner-modal').classList.add('hidden');
+      const modal = document.getElementById('winner-modal');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.remove('modal-open');
+      if (winnerModalCloseTimer) clearTimeout(winnerModalCloseTimer);
+      winnerModalCloseTimer = setTimeout(() => {
+        if (!modal.classList.contains('modal-open')) {
+          modal.classList.add('hidden');
+        }
+        winnerModalCloseTimer = null;
+      }, 200);
     }
 
     function getLastMonthWinners() {
@@ -1144,7 +1194,7 @@
       document.getElementById('winner-modal-title').textContent = 'Sieger des letzten Monats';
       document.getElementById('winner-modal-subtitle').textContent = `Ergebnisse für ${monthLabel}`;
       document.getElementById('winner-text').innerHTML = buildPodiumHtml(sorted);
-      document.getElementById('winner-modal').classList.remove('hidden');
+      showWinnerModal();
     }
 
     function confirmDeleteTask(id) {
@@ -1353,7 +1403,7 @@
       document.getElementById('winner-modal-title').textContent = 'Monats-Siegerehrung & Coins!';
       document.getElementById('winner-modal-subtitle').textContent = `Glückwunsch an die Top 3 für ${monthLabel}!`;
       document.getElementById('winner-text').innerHTML = buildPodiumHtml(sorted);
-      document.getElementById('winner-modal').classList.remove('hidden');
+      showWinnerModal();
     }
 
     function renderShop() {
