@@ -279,6 +279,18 @@
 
   <div id="toast" class="fixed top-5 right-5 z-50 hidden glass px-4 py-3 rounded-xl text-sm font-medium shadow-2xl"></div>
 
+  <!-- KOMPAKTE UPDATE-BENACHRICHTIGUNG UNTEN RECHTS -->
+  <div id="update-banner" onclick="openUpdateFromBanner()" role="button" tabindex="0"
+    class="fixed bottom-4 right-4 z-40 hidden max-w-[290px] sm:max-w-xs cursor-pointer rounded-2xl bg-slate-900/95 border border-emerald-400/50 p-3.5 shadow-2xl shadow-black/70 fade-in smooth-card">
+    <div class="flex items-start gap-2.5">
+      <span class="text-lg leading-none mt-0.5 shrink-0">✨</span>
+      <div class="min-w-0">
+        <div class="text-[11px] font-extrabold tracking-wider uppercase text-emerald-300">NEUE ÄNDERUNGEN</div>
+        <p class="text-xs text-slate-200 mt-0.5 leading-snug">Tippen für mehr Infos zum Update.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- EINSTELLUNGEN MODAL -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeSettingsModal()">
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/30" onclick="event.stopPropagation()">
@@ -335,22 +347,22 @@
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/40">
       <div class="flex items-center gap-2 mb-3">
         <span class="text-2xl">✨</span>
-        <h3 class="text-lg font-bold text-emerald-300">Update (v3.3)</h3>
+        <h3 class="text-lg font-bold text-emerald-300">Update (v3.4)</h3>
       </div>
       <p class="text-xs text-slate-300 mb-4">Das ist neu:</p>
       
       <div class="space-y-2.5 mb-6 text-xs bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
         <div class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold">•</span>
+          <span class="text-slate-200"><b>Saubere Chat-Leiste:</b> Keine störenden Verlaufsvorschläge mehr beim Tippen im Familien-Chat.</span>
+        </div>
+        <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>Siegerehrungs-Podest:</b> Am 1. des Monats erscheinen die Top 3 animiert auf dem Podest – und oben über <b>🏆 Sieger</b> jederzeit abrufbar.</span>
+          <span class="text-slate-200"><b>Kompakte Update-Info:</b> Neue Änderungen erscheinen zuerst unten rechts als Hinweis und öffnen sich erst bei Klick.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Krone für den echten Monatssieger:</b> Die Krone am 1. gehört jetzt dem 1. Platz vom Vormonat.</span>
-        </div>
-        <div class="flex items-start gap-2">
-          <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Clean-Start im Verlauf:</b> Der Verlauf zeigt immer nur den aktuellen Monat und startet am 1. wieder frisch.</span>
+          <span class="text-slate-200"><b>Sieger & Verlauf:</b> Podest, Krone für den Vormonatssieger und monatlicher Verlaufs-Reset sind aktiv.</span>
         </div>
       </div>
 
@@ -514,8 +526,9 @@
         <section class="glass rounded-3xl p-4 sm:p-5 flex flex-col h-[380px] min-w-0">
           <h2 class="text-sm font-bold mb-3 flex items-center gap-1.5">💬 Familien-Chat</h2>
           <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3 text-xs"></div>
-          <form id="chat-form" class="flex gap-2.5 min-w-0">
+          <form id="chat-form" class="flex gap-2.5 min-w-0" autocomplete="off">
             <input type="text" id="chat-input" required placeholder="Nachricht..."
+              autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
               class="w-full min-w-0 flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-white transition" />
             <button type="submit" class="smooth-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold whitespace-nowrap shrink-0">Senden</button>
           </form>
@@ -673,7 +686,7 @@
     const SUPABASE_URL = 'https://gnebmmsararwepwpoeek.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_cUtMwo3RBXrT1cbVSbZsWw_36iYbSXD';
     
-    const CURRENT_VERSION = '3.3';
+    const CURRENT_VERSION = '3.4';
     const PREFS_STORAGE_KEY = 'familypoints_user_prefs_v1';
     const FRESH_HIGHLIGHT_MS = 3 * 60 * 1000;
     const CHAT_DELETE_WINDOW_MS = 60 * 60 * 1000;
@@ -1085,12 +1098,23 @@
 
     function checkChangelog() {
       const seenVersion = localStorage.getItem('familypoints_changelog_version');
-      if (seenVersion !== CURRENT_VERSION) {
-        document.getElementById('changelog-modal').classList.remove('hidden');
+      const banner = document.getElementById('update-banner');
+      if (seenVersion !== CURRENT_VERSION && banner) {
+        banner.classList.remove('hidden');
+        localStorage.setItem('familypoints_changelog_version', CURRENT_VERSION);
       }
     }
 
+    function openUpdateFromBanner() {
+      const banner = document.getElementById('update-banner');
+      if (banner) banner.classList.add('hidden');
+      localStorage.setItem('familypoints_changelog_version', CURRENT_VERSION);
+      document.getElementById('changelog-modal').classList.remove('hidden');
+    }
+
     function openChangelog() {
+      const banner = document.getElementById('update-banner');
+      if (banner) banner.classList.add('hidden');
       document.getElementById('changelog-modal').classList.remove('hidden');
     }
 
@@ -1302,6 +1326,8 @@
         document.getElementById('auth-view').classList.remove('hidden');
         document.getElementById('app-view').classList.add('hidden');
         document.getElementById('shop-view').classList.add('hidden');
+        const banner = document.getElementById('update-banner');
+        if (banner) banner.classList.add('hidden');
       }
     });
 
