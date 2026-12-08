@@ -213,24 +213,34 @@
       100% { left: 140%; }
     }
 
-    /* BESTENLISTEN KARTEN-THEMES (AB 50 COINS) - KOMPATIBEL MIT TOP-3-RÄNGEN */
+    /* BESTENLISTEN KARTEN-THEMES (AB 50 COINS) - ÄSTHETISCHE HINTERGRUND-ART */
     .card-theme-blossom {
       background-image:
-        radial-gradient(circle at 12% 18%, rgba(244, 114, 182, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 82%, rgba(244, 114, 182, 0.14), transparent 45%) !important;
+        radial-gradient(circle at 8% 15%, rgba(244, 114, 182, 0.18), transparent 40%),
+        radial-gradient(circle at 92% 85%, rgba(251, 113, 133, 0.16), transparent 44%),
+        linear-gradient(120deg, rgba(244, 114, 182, 0.06), transparent 55%, rgba(16, 185, 129, 0.05)) !important;
     }
     .card-theme-japan {
       background-image:
-        linear-gradient(135deg, rgba(244, 63, 94, 0.13) 0%, transparent 45%, rgba(251, 191, 36, 0.08) 100%) !important;
+        linear-gradient(115deg, rgba(15, 23, 42, 0.1) 0%, rgba(225, 29, 72, 0.14) 55%, rgba(251, 146, 60, 0.14) 100%) !important;
     }
     .card-theme-aurora {
       background-image:
-        linear-gradient(120deg, rgba(16, 185, 129, 0.15) 0%, rgba(56, 189, 248, 0.10) 52%, rgba(168, 85, 247, 0.14) 100%) !important;
+        linear-gradient(115deg, rgba(16, 185, 129, 0.15) 0%, rgba(45, 212, 191, 0.12) 45%, rgba(139, 92, 246, 0.16) 100%) !important;
     }
     .card-theme-starlight {
       background-image:
-        radial-gradient(circle at 20% 25%, rgba(253, 224, 71, 0.13), transparent 36%),
-        radial-gradient(circle at 82% 75%, rgba(129, 140, 248, 0.16), transparent 46%) !important;
+        radial-gradient(circle at 82% 22%, rgba(253, 224, 71, 0.14), transparent 36%),
+        linear-gradient(135deg, rgba(30, 41, 59, 0.15), rgba(79, 70, 229, 0.16)) !important;
+    }
+
+    .card-art-layer {
+      position: pointer-events-none;
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
     }
 
     .shop-sparkle {
@@ -313,7 +323,7 @@
 
   <!-- KARTEN-VORSCHAU MODAL (AUGE-BUTTON) -->
   <div id="card-preview-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeCardPreviewModal()">
-    <div class="glass-card w-full max-w-sm p-5 rounded-3xl relative fade-in border border-emerald-500/35" onclick="event.stopPropagation()">
+    <div class="glass-card w-full max-w-md p-5 rounded-3xl relative fade-in border border-emerald-500/35" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between mb-3">
         <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">👁️ Karten-Vorschau</span>
         <button type="button" onclick="closeCardPreviewModal()" class="smooth-btn text-slate-400 hover:text-white text-sm px-2 py-0.5 bg-slate-800 rounded-lg">✕</button>
@@ -381,22 +391,22 @@
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/40">
       <div class="flex items-center gap-2 mb-3">
         <span class="text-2xl">✨</span>
-        <h3 class="text-lg font-bold text-emerald-300">Update (v3.6)</h3>
+        <h3 class="text-lg font-bold text-emerald-300">Update (v3.7)</h3>
       </div>
-      <p class="text-xs text-slate-300 mb-4">Das ist neu im Shop:</p>
+      <p class="text-xs text-slate-300 mb-4">Das ist neu:</p>
       
       <div class="space-y-2.5 mb-6 text-xs bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Sortierte Shop-Reihenfolge:</b> Basis-Avatare, Klassische Rahmen, Aura-Rahmen, VIP-Avatare und ganz unten die Bestenlisten-Karten.</span>
+          <span class="text-slate-200"><b>Feinere Karten-Motive:</b> Blüten-Rand mit mehreren Blüten, Japan-Szene im Anime-Stil mit Pagoden-Dach & Kirschblüten sowie Nordlicht & Sternenstaub.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>👁️ Vorschau-Button:</b> Bei jeder Bestenlisten-Karte kannst du mit dem Auge-Symbol vorab testen, wie sie aussieht.</span>
+          <span class="text-slate-200"><b>Saubere Karte ohne Label-Text:</b> Auf der Bestenlisten-Karte steht kein extra Theme-Text – nur Name und Punkte.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Schachfigur (10 🪙) & Gratis-Tiere:</b> Neu im Shop verfügbar.</span>
+          <span class="text-slate-200"><b>Vorschau per Auge-Button:</b> Vor dem Kauf direkt ansehbar.</span>
         </div>
       </div>
 
@@ -728,7 +738,7 @@
     const SUPABASE_URL = 'https://gnebmmsararwepwpoeek.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_cUtMwo3RBXrT1cbVSbZsWw_36iYbSXD';
     
-    const CURRENT_VERSION = '3.6';
+    const CURRENT_VERSION = '3.7';
     const PREFS_STORAGE_KEY = 'familypoints_user_prefs_v1';
     const FRESH_HIGHLIGHT_MS = 3 * 60 * 1000;
     const CHAT_DELETE_WINDOW_MS = 60 * 60 * 1000;
@@ -759,10 +769,75 @@
     ];
 
     const CARD_THEMES = [
-      { id: 'card-theme-blossom', name: 'Blüten-Rand 🌸', desc: 'Zarte Blüten-Akzente an den Ecken', price: 50, corner: '🌸' },
-      { id: 'card-theme-japan', name: 'Japan-Vibe ⛩️', desc: 'Ruhiger Kirschblüten- & Torii-Look', price: 55, corner: '⛩️' },
-      { id: 'card-theme-aurora', name: 'Nordlicht-Schimmer 🌌', desc: 'Sanfter Smaragd-Violett-Verlauf', price: 60, corner: '✨' },
-      { id: 'card-theme-starlight', name: 'Sternenstaub 🌙', desc: 'Dezenter Nachthimmel-Akzent', price: 65, corner: '🌙' }
+      {
+        id: 'card-theme-blossom',
+        name: 'Blüten-Rand',
+        desc: 'Feine Blüten entlang der Ränder – ruhig und verspielt',
+        price: 50,
+        artSvg: `
+          <svg class="w-full h-full" viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="none" stroke="rgba(244,114,182,0.42)" stroke-width="1.4">
+              <path d="M18 14 C22 8, 28 8, 32 14 C38 18, 38 24, 32 28 C28 34, 22 34, 18 28 C12 24, 12 18, 18 14 Z" fill="rgba(244,114,182,0.16)"/>
+              <circle cx="25" cy="21" r="2.8" fill="rgba(253,224,71,0.55)" stroke="none"/>
+              <path d="M46 66 C49 62, 53 62, 56 66 C60 69, 60 73, 56 76 C53 80, 49 80, 46 76 C42 73, 42 69, 46 66 Z" fill="rgba(244,114,182,0.14)"/>
+              <circle cx="51" cy="71" r="2" fill="rgba(253,224,71,0.45)" stroke="none"/>
+              <path d="M148 10 C150 7, 154 7, 156 10 C159 12, 159 16, 156 18 C154 21, 150 21, 148 18 C145 16, 145 12, 148 10 Z" fill="rgba(251,113,133,0.14)"/>
+              <path d="M558 14 C562 8, 568 8, 572 14 C578 18, 578 24, 572 28 C568 34, 562 34, 558 28 C552 24, 552 18, 558 14 Z" fill="rgba(244,114,182,0.16)"/>
+              <circle cx="565" cy="21" r="2.8" fill="rgba(253,224,71,0.55)" stroke="none"/>
+              <path d="M532 62 C535 58, 539 58, 542 62 C546 65, 546 69, 542 72 C539 76, 535 76, 532 72 C528 69, 528 65, 532 62 Z" fill="rgba(244,114,182,0.15)"/>
+              <circle cx="537" cy="67" r="2.2" fill="rgba(253,224,71,0.5)" stroke="none"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'card-theme-japan',
+        name: 'Japan-Vibe',
+        desc: 'Anime-inspiriertes Pagoden-Dach, Sonne & Kirschblüten',
+        price: 55,
+        artSvg: `
+          <svg class="w-full h-full" viewBox="0 0 600 84" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <circle cx="520" cy="34" r="22" fill="rgba(251,113,133,0.16)"/>
+            <path d="M430 84 Q478 46 530 74 Q566 56 600 72 L600 84 Z" fill="rgba(15,23,42,0.34)"/>
+            <path d="M472 56 L472 32 M496 56 L496 32" stroke="rgba(251,191,36,0.28)" stroke-width="2"/>
+            <path d="M460 32 Q484 22 508 32 Q484 28 460 32 Z" fill="rgba(244,114,182,0.32)"/>
+            <path d="M466 22 Q484 14 502 22 Q484 19 466 22 Z" fill="rgba(251,113,133,0.35)"/>
+            <path d="M395 16 Q435 12 468 28" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.5"/>
+            <circle cx="424" cy="15" r="3.5" fill="rgba(249,168,212,0.45)"/>
+            <circle cx="446" cy="20" r="3" fill="rgba(244,114,182,0.45)"/>
+            <circle cx="462" cy="27" r="2.5" fill="rgba(251,113,133,0.45)"/>
+          </svg>
+        `
+      },
+      {
+        id: 'card-theme-aurora',
+        name: 'Nordlicht-Schimmer',
+        desc: 'Sanfte Lichtbänder in Smaragd, Türkis & Violett',
+        price: 60,
+        artSvg: `
+          <svg class="w-full h-full" viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 44 C130 10, 240 68, 370 28 C465 0, 540 42, 600 22 L600 84 L0 84 Z" fill="rgba(52,211,153,0.08)"/>
+            <path d="M0 58 C150 28, 270 74, 415 36 C495 15, 555 48, 600 35" fill="none" stroke="rgba(45,212,191,0.28)" stroke-width="2"/>
+            <path d="M120 72 C240 34, 380 68, 560 18" fill="none" stroke="rgba(167,139,250,0.25)" stroke-width="1.8"/>
+          </svg>
+        `
+      },
+      {
+        id: 'card-theme-starlight',
+        name: 'Sternenstaub',
+        desc: 'Feine Lichtpunkte & Mondsichel im Hintergrund',
+        price: 65,
+        artSvg: `
+          <svg class="w-full h-full" viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M554 16 A11 11 0 1 0 564 31 A8.5 8.5 0 1 1 554 16 Z" fill="rgba(253,224,71,0.34)"/>
+            <circle cx="470" cy="20" r="1.5" fill="rgba(254,240,138,0.65)"/>
+            <circle cx="502" cy="54" r="1.3" fill="rgba(199,210,254,0.6)"/>
+            <circle cx="435" cy="64" r="1.6" fill="rgba(254,240,138,0.55)"/>
+            <circle cx="526" cy="68" r="1.2" fill="rgba(255,255,255,0.55)"/>
+            <circle cx="385" cy="18" r="1.2" fill="rgba(199,210,254,0.5)"/>
+          </svg>
+        `
+      }
     ];
 
     const TASK_CATEGORIES = [
@@ -833,7 +908,6 @@
       if (!item) return;
 
       const myName = currentUser ? getDisplayName(currentUser.email) : 'Du';
-      const prof = userProfiles[myName] || {};
       const monthlyPts = allTasks
         .filter(t => {
           const d = new Date(t.created_at);
@@ -847,21 +921,20 @@
       const previewPts = monthlyPts > 0 ? monthlyPts : 120;
 
       document.getElementById('card-preview-box').innerHTML = `
-        <div class="relative overflow-hidden p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/70 ${item.id} flex items-center justify-between gap-2">
-          <span class="pointer-events-none absolute top-1.5 right-2 text-[11px] opacity-55 z-0">${item.corner}</span>
+        <div class="relative overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-slate-800/70 border border-slate-700/70 ${item.id} flex items-center justify-between gap-2">
+          <div class="card-art-layer">${item.artSvg}</div>
           <div class="flex items-center gap-2.5 min-w-0 relative z-10">
             <span class="text-lg font-bold w-6 text-center shrink-0">🏅</span>
             ${renderAvatarBadge(myName, 'md')}
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="font-bold text-sm text-white truncate">${escapeHtml(myName)}</span>
+                <span class="font-bold text-sm sm:text-base text-white truncate">${escapeHtml(myName)}</span>
                 <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">(Ich)</span>
               </div>
-              <span class="text-[11px] text-slate-400 block truncate">${escapeHtml(item.name)}</span>
             </div>
           </div>
           <div class="text-right shrink-0 relative z-10">
-            <span class="text-base font-extrabold text-emerald-400">${previewPts}</span>
+            <span class="text-base sm:text-lg font-extrabold text-emerald-400">${previewPts}</span>
             <span class="text-[11px] text-slate-400 block sm:inline sm:ml-1">Punkte</span>
           </div>
         </div>
@@ -1595,18 +1668,16 @@
 
         return `
           <div class="smooth-card relative overflow-hidden p-3.5 rounded-2xl bg-slate-900/70 ${item.id} border ${isEquipped ? 'border-emerald-400' : 'border-slate-800'} flex flex-col justify-between gap-2.5">
-            <div class="flex items-start justify-between gap-2">
+            <div class="card-art-layer">${item.artSvg}</div>
+            <div class="flex items-start justify-between gap-2 relative z-10">
               <div class="pr-2">
                 <span class="text-xs font-bold text-slate-100 block">${escapeHtml(item.name)}</span>
-                <span class="text-[11px] text-slate-400 block mt-0.5">${escapeHtml(item.desc)}</span>
+                <span class="text-[11px] text-slate-300/85 block mt-0.5">${escapeHtml(item.desc)}</span>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0 relative z-10">
-                <button type="button" onclick="openCardPreview(event, '${item.id}')" title="Vorschau anzeigen"
-                  class="smooth-btn w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-xs flex items-center justify-center">👁️</button>
-                <span class="pointer-events-none text-sm opacity-60">${item.corner}</span>
-              </div>
+              <button type="button" onclick="openCardPreview(event, '${item.id}')" title="Vorschau anzeigen"
+                class="smooth-btn w-7 h-7 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-xs flex items-center justify-center shrink-0">👁️</button>
             </div>
-            ${btnHtml}
+            <div class="relative z-10">${btnHtml}</div>
           </div>
         `;
       }).join('');
@@ -2153,8 +2224,8 @@
         const activeCard = getActiveCardTheme(prof);
         const cardThemeObj = CARD_THEMES.find(c => c.id === activeCard);
         const cardThemeClass = cardThemeObj ? cardThemeObj.id : '';
-        const cardCornerHtml = cardThemeObj
-          ? `<span class="pointer-events-none absolute top-1.5 right-2 text-[11px] opacity-55 z-0">${cardThemeObj.corner}</span>`
+        const cardArtHtml = cardThemeObj
+          ? `<div class="card-art-layer">${cardThemeObj.artSvg}</div>`
           : '';
 
         let rankCardStyle = 'bg-slate-800/60 border border-slate-700/60';
@@ -2172,7 +2243,7 @@
         
         return `
           <div onclick="openProfile('${entry.name}')" class="smooth-card relative overflow-hidden cursor-pointer p-3.5 sm:p-4 rounded-2xl flex items-center justify-between gap-2 ${rankCardStyle} ${cardThemeClass} hover:border-emerald-500">
-            ${cardCornerHtml}
+            ${cardArtHtml}
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 relative z-10">
               <span class="text-lg sm:text-xl w-6 text-center font-bold shrink-0">${medal}</span>
               ${renderAvatarBadge(entry.name, 'md')}
