@@ -213,34 +213,43 @@
       100% { left: 140%; }
     }
 
-    /* BESTENLISTEN KARTEN-THEMES (AB 50 COINS) - ÄSTHETISCHE HINTERGRUND-ART */
+    /* BESTENLISTEN KARTEN-BANNER (AB 50 COINS) - PREMIUM HINTERGRUND-ART */
     .card-theme-blossom {
       background-image:
-        radial-gradient(circle at 8% 15%, rgba(244, 114, 182, 0.18), transparent 40%),
-        radial-gradient(circle at 92% 85%, rgba(251, 113, 133, 0.16), transparent 44%),
-        linear-gradient(120deg, rgba(244, 114, 182, 0.06), transparent 55%, rgba(16, 185, 129, 0.05)) !important;
+        radial-gradient(circle at 10% 20%, rgba(244, 114, 182, 0.28), transparent 44%),
+        radial-gradient(circle at 90% 78%, rgba(251, 113, 133, 0.26), transparent 48%),
+        linear-gradient(125deg, rgba(80, 14, 48, 0.42), rgba(15, 23, 42, 0.22) 52%, rgba(131, 24, 67, 0.34)) !important;
     }
     .card-theme-japan {
       background-image:
-        linear-gradient(115deg, rgba(15, 23, 42, 0.1) 0%, rgba(225, 29, 72, 0.14) 55%, rgba(251, 146, 60, 0.14) 100%) !important;
+        radial-gradient(circle at 78% 35%, rgba(239, 68, 68, 0.28), transparent 42%),
+        linear-gradient(105deg, rgba(15, 23, 42, 0.45) 0%, rgba(30, 41, 59, 0.22) 48%, rgba(69, 10, 10, 0.42)) !important;
     }
     .card-theme-aurora {
       background-image:
-        linear-gradient(115deg, rgba(16, 185, 129, 0.15) 0%, rgba(45, 212, 191, 0.12) 45%, rgba(139, 92, 246, 0.16) 100%) !important;
+        radial-gradient(circle at 75% 20%, rgba(52, 211, 153, 0.28), transparent 46%),
+        radial-gradient(circle at 42% 85%, rgba(168, 85, 247, 0.26), transparent 50%),
+        linear-gradient(115deg, rgba(6, 78, 59, 0.32), rgba(15, 23, 42, 0.25) 55%, rgba(46, 16, 101, 0.38)) !important;
     }
     .card-theme-starlight {
       background-image:
-        radial-gradient(circle at 82% 22%, rgba(253, 224, 71, 0.14), transparent 36%),
-        linear-gradient(135deg, rgba(30, 41, 59, 0.15), rgba(79, 70, 229, 0.16)) !important;
+        radial-gradient(circle at 86% 24%, rgba(253, 224, 71, 0.24), transparent 40%),
+        radial-gradient(circle at 60% 75%, rgba(129, 140, 248, 0.24), transparent 48%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.36), rgba(30, 27, 75, 0.44)) !important;
     }
 
     .card-art-layer {
-      position: pointer-events-none;
       pointer-events: none;
       position: absolute;
       inset: 0;
       z-index: 0;
       overflow: hidden;
+    }
+    .card-art-layer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(2, 6, 23, 0.58) 0%, rgba(2, 6, 23, 0.28) 52%, rgba(2, 6, 23, 0.14) 100%);
     }
 
     .shop-sparkle {
@@ -330,7 +339,7 @@
       </div>
       <div id="card-preview-box" class="mb-3"></div>
       <p class="text-[11px] text-slate-400 leading-relaxed">
-        So sieht die Karte in der Bestenliste aus. Platz 1–3 behalten immer ihre Rang-Medaille und Rang-Umrandung.
+        So sieht das Banner in der Bestenliste aus. Platz 1–3 behalten immer ihre Rang-Medaille und Rang-Umrandung.
       </p>
     </div>
   </div>
@@ -391,18 +400,18 @@
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/40">
       <div class="flex items-center gap-2 mb-3">
         <span class="text-2xl">✨</span>
-        <h3 class="text-lg font-bold text-emerald-300">Update (v3.7)</h3>
+        <h3 class="text-lg font-bold text-emerald-300">Update (v3.8)</h3>
       </div>
       <p class="text-xs text-slate-300 mb-4">Das ist neu:</p>
       
       <div class="space-y-2.5 mb-6 text-xs bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Feinere Karten-Motive:</b> Blüten-Rand mit mehreren Blüten, Japan-Szene im Anime-Stil mit Pagoden-Dach & Kirschblüten sowie Nordlicht & Sternenstaub.</span>
+          <span class="text-slate-200"><b>Premium-Banner mit mehr Tiefe:</b> Roter Mond & Pagode, Kirschblüten-Garten, Polarlicht-Horizont und Mitternachts-Sternenhimmel.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>Saubere Karte ohne Label-Text:</b> Auf der Bestenlisten-Karte steht kein extra Theme-Text – nur Name und Punkte.</span>
+          <span class="text-slate-200"><b>Passendere Namen:</b> Klarere Namen im Shop, ohne störenden Label-Text auf der Karte selbst.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
@@ -738,7 +747,7 @@
     const SUPABASE_URL = 'https://gnebmmsararwepwpoeek.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_cUtMwo3RBXrT1cbVSbZsWw_36iYbSXD';
     
-    const CURRENT_VERSION = '3.7';
+    const CURRENT_VERSION = '3.8';
     const PREFS_STORAGE_KEY = 'familypoints_user_prefs_v1';
     const FRESH_HIGHLIGHT_MS = 3 * 60 * 1000;
     const CHAT_DELETE_WINDOW_MS = 60 * 60 * 1000;
@@ -771,70 +780,123 @@
     const CARD_THEMES = [
       {
         id: 'card-theme-blossom',
-        name: 'Blüten-Rand',
-        desc: 'Feine Blüten entlang der Ränder – ruhig und verspielt',
+        name: 'Kirschblüten-Garten',
+        desc: 'Dichte Blütenzweige, Blätter & Pollen am Rand',
         price: 50,
         artSvg: `
-          <svg class="w-full h-full" viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true">
-            <g fill="none" stroke="rgba(244,114,182,0.42)" stroke-width="1.4">
-              <path d="M18 14 C22 8, 28 8, 32 14 C38 18, 38 24, 32 28 C28 34, 22 34, 18 28 C12 24, 12 18, 18 14 Z" fill="rgba(244,114,182,0.16)"/>
-              <circle cx="25" cy="21" r="2.8" fill="rgba(253,224,71,0.55)" stroke="none"/>
-              <path d="M46 66 C49 62, 53 62, 56 66 C60 69, 60 73, 56 76 C53 80, 49 80, 46 76 C42 73, 42 69, 46 66 Z" fill="rgba(244,114,182,0.14)"/>
-              <circle cx="51" cy="71" r="2" fill="rgba(253,224,71,0.45)" stroke="none"/>
-              <path d="M148 10 C150 7, 154 7, 156 10 C159 12, 159 16, 156 18 C154 21, 150 21, 148 18 C145 16, 145 12, 148 10 Z" fill="rgba(251,113,133,0.14)"/>
-              <path d="M558 14 C562 8, 568 8, 572 14 C578 18, 578 24, 572 28 C568 34, 562 34, 558 28 C552 24, 552 18, 558 14 Z" fill="rgba(244,114,182,0.16)"/>
-              <circle cx="565" cy="21" r="2.8" fill="rgba(253,224,71,0.55)" stroke="none"/>
-              <path d="M532 62 C535 58, 539 58, 542 62 C546 65, 546 69, 542 72 C539 76, 535 76, 532 72 C528 69, 528 65, 532 62 Z" fill="rgba(244,114,182,0.15)"/>
-              <circle cx="537" cy="67" r="2.2" fill="rgba(253,224,71,0.5)" stroke="none"/>
+          <svg class="w-full h-full" viewBox="0 0 640 88" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-10 74 Q75 44 165 62" fill="none" stroke="rgba(134,239,172,0.34)" stroke-width="2.4"/>
+            <path d="M650 18 Q555 52 465 24" fill="none" stroke="rgba(249,168,212,0.36)" stroke-width="2.2"/>
+            <g transform="translate(36,24)">
+              <ellipse cx="0" cy="-11" rx="7" ry="11" fill="rgba(244,114,182,0.68)"/>
+              <ellipse cx="10" cy="-3" rx="7" ry="11" transform="rotate(72)" fill="rgba(251,113,133,0.65)"/>
+              <ellipse cx="6" cy="10" rx="7" ry="11" transform="rotate(144)" fill="rgba(244,114,182,0.68)"/>
+              <ellipse cx="-6" cy="10" rx="7" ry="11" transform="rotate(216)" fill="rgba(249,168,212,0.66)"/>
+              <ellipse cx="-10" cy="-3" rx="7" ry="11" transform="rotate(288)" fill="rgba(244,114,182,0.65)"/>
+              <circle cx="0" cy="0" r="4.5" fill="rgba(253,224,71,0.9)"/>
             </g>
+            <g transform="translate(96,64) scale(0.78)">
+              <ellipse cx="0" cy="-11" rx="7" ry="11" fill="rgba(251,113,133,0.64)"/>
+              <ellipse cx="10" cy="-3" rx="7" ry="11" transform="rotate(72)" fill="rgba(244,114,182,0.64)"/>
+              <ellipse cx="6" cy="10" rx="7" ry="11" transform="rotate(144)" fill="rgba(249,168,212,0.62)"/>
+              <ellipse cx="-6" cy="10" rx="7" ry="11" transform="rotate(216)" fill="rgba(244,114,182,0.64)"/>
+              <ellipse cx="-10" cy="-3" rx="7" ry="11" transform="rotate(288)" fill="rgba(251,113,133,0.62)"/>
+              <circle cx="0" cy="0" r="4" fill="rgba(254,240,138,0.88)"/>
+            </g>
+            <g transform="translate(598,32) scale(1.05)">
+              <ellipse cx="0" cy="-11" rx="7" ry="11" fill="rgba(244,114,182,0.72)"/>
+              <ellipse cx="10" cy="-3" rx="7" ry="11" transform="rotate(72)" fill="rgba(251,113,133,0.68)"/>
+              <ellipse cx="6" cy="10" rx="7" ry="11" transform="rotate(144)" fill="rgba(244,114,182,0.7)"/>
+              <ellipse cx="-6" cy="10" rx="7" ry="11" transform="rotate(216)" fill="rgba(249,168,212,0.7)"/>
+              <ellipse cx="-10" cy="-3" rx="7" ry="11" transform="rotate(288)" fill="rgba(244,114,182,0.68)"/>
+              <circle cx="0" cy="0" r="4.5" fill="rgba(253,224,71,0.92)"/>
+            </g>
+            <g transform="translate(534,66) scale(0.84)">
+              <ellipse cx="0" cy="-11" rx="7" ry="11" fill="rgba(251,113,133,0.66)"/>
+              <ellipse cx="10" cy="-3" rx="7" ry="11" transform="rotate(72)" fill="rgba(244,114,182,0.66)"/>
+              <ellipse cx="6" cy="10" rx="7" ry="11" transform="rotate(144)" fill="rgba(249,168,212,0.64)"/>
+              <ellipse cx="-6" cy="10" rx="7" ry="11" transform="rotate(216)" fill="rgba(244,114,182,0.66)"/>
+              <ellipse cx="-10" cy="-3" rx="7" ry="11" transform="rotate(288)" fill="rgba(251,113,133,0.64)"/>
+              <circle cx="0" cy="0" r="4" fill="rgba(253,224,71,0.9)"/>
+            </g>
+            <ellipse cx="152" cy="26" rx="6" ry="3.2" transform="rotate(-24 152 26)" fill="rgba(244,114,182,0.58)"/>
+            <ellipse cx="476" cy="54" rx="6.5" ry="3.4" transform="rotate(18 476 54)" fill="rgba(251,113,133,0.56)"/>
+            <ellipse cx="412" cy="20" rx="5" ry="2.8" transform="rotate(-35 412 20)" fill="rgba(249,168,212,0.55)"/>
           </svg>
         `
       },
       {
         id: 'card-theme-japan',
-        name: 'Japan-Vibe',
-        desc: 'Anime-inspiriertes Pagoden-Dach, Sonne & Kirschblüten',
+        name: 'Roter Mond & Pagode',
+        desc: 'Fuji-Silhouette, rote Sonne, Pagode & Ahornblätter',
         price: 55,
         artSvg: `
-          <svg class="w-full h-full" viewBox="0 0 600 84" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-            <circle cx="520" cy="34" r="22" fill="rgba(251,113,133,0.16)"/>
-            <path d="M430 84 Q478 46 530 74 Q566 56 600 72 L600 84 Z" fill="rgba(15,23,42,0.34)"/>
-            <path d="M472 56 L472 32 M496 56 L496 32" stroke="rgba(251,191,36,0.28)" stroke-width="2"/>
-            <path d="M460 32 Q484 22 508 32 Q484 28 460 32 Z" fill="rgba(244,114,182,0.32)"/>
-            <path d="M466 22 Q484 14 502 22 Q484 19 466 22 Z" fill="rgba(251,113,133,0.35)"/>
-            <path d="M395 16 Q435 12 468 28" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.5"/>
-            <circle cx="424" cy="15" r="3.5" fill="rgba(249,168,212,0.45)"/>
-            <circle cx="446" cy="20" r="3" fill="rgba(244,114,182,0.45)"/>
-            <circle cx="462" cy="27" r="2.5" fill="rgba(251,113,133,0.45)"/>
+          <svg class="w-full h-full" viewBox="0 0 640 88" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <defs>
+              <radialGradient id="redSun" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(248,113,113,0.95)"/>
+                <stop offset="68%" stop-color="rgba(220,38,38,0.85)"/>
+                <stop offset="100%" stop-color="rgba(220,38,38,0)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="516" cy="36" r="30" fill="url(#redSun)"/>
+            <polygon points="330,88 456,22 590,88" fill="rgba(15,23,42,0.68)"/>
+            <polygon points="434,34 456,22 478,34 468,39 456,33 444,39" fill="rgba(248,250,252,0.42)"/>
+            <path d="M548 88 L548 44 M576 88 L576 44" stroke="rgba(15,23,42,0.85)" stroke-width="2.5"/>
+            <path d="M532 50 Q562 34 592 50 Q562 44 532 50 Z" fill="rgba(15,23,42,0.92)"/>
+            <path d="M538 36 Q562 22 586 36 Q562 31 538 36 Z" fill="rgba(15,23,42,0.92)"/>
+            <path d="M546 23 Q562 12 578 23 Z" fill="rgba(15,23,42,0.95)"/>
+            <path d="M614 88 Q592 46 638 14" fill="none" stroke="rgba(15,23,42,0.85)" stroke-width="4.5"/>
+            <polygon points="468,14 474,20 468,26 462,20" fill="rgba(239,68,68,0.82)"/>
+            <polygon points="598,16 604,22 598,28 592,22" fill="rgba(248,113,113,0.85)"/>
+            <polygon points="418,54 423,59 418,64 413,59" fill="rgba(220,38,38,0.75)"/>
           </svg>
         `
       },
       {
         id: 'card-theme-aurora',
-        name: 'Nordlicht-Schimmer',
-        desc: 'Sanfte Lichtbänder in Smaragd, Türkis & Violett',
+        name: 'Polarlicht-Horizont',
+        desc: 'Leuchtende Aurora-Bänder in Smaragd & Violett',
         price: 60,
         artSvg: `
-          <svg class="w-full h-full" viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 44 C130 10, 240 68, 370 28 C465 0, 540 42, 600 22 L600 84 L0 84 Z" fill="rgba(52,211,153,0.08)"/>
-            <path d="M0 58 C150 28, 270 74, 415 36 C495 15, 555 48, 600 35" fill="none" stroke="rgba(45,212,191,0.28)" stroke-width="2"/>
-            <path d="M120 72 C240 34, 380 68, 560 18" fill="none" stroke="rgba(167,139,250,0.25)" stroke-width="1.8"/>
+          <svg class="w-full h-full" viewBox="0 0 640 88" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="auroraBand1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(16,185,129,0)"/>
+                <stop offset="45%" stop-color="rgba(52,211,153,0.58)"/>
+                <stop offset="80%" stop-color="rgba(45,212,191,0.45)"/>
+                <stop offset="100%" stop-color="rgba(168,85,247,0)"/>
+              </linearGradient>
+              <linearGradient id="auroraBand2" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(139,92,246,0)"/>
+                <stop offset="55%" stop-color="rgba(192,132,252,0.52)"/>
+                <stop offset="100%" stop-color="rgba(52,211,153,0.2)"/>
+              </linearGradient>
+            </defs>
+            <path d="M120 88 C210 22, 330 66, 455 14 C525 -6, 585 24, 640 6 L640 88 Z" fill="url(#auroraBand1)"/>
+            <path d="M230 88 C320 42, 430 74, 540 20 C585 4, 620 28, 640 18 L640 88 Z" fill="url(#auroraBand2)"/>
+            <path d="M190 66 C295 16, 415 62, 620 12" fill="none" stroke="rgba(110,231,183,0.65)" stroke-width="2.2"/>
+            <path d="M310 78 C425 32, 520 58, 636 28" fill="none" stroke="rgba(216,180,254,0.55)" stroke-width="1.8"/>
           </svg>
         `
       },
       {
         id: 'card-theme-starlight',
-        name: 'Sternenstaub',
-        desc: 'Feine Lichtpunkte & Mondsichel im Hintergrund',
+        name: 'Mitternachts-Sternenhimmel',
+        desc: 'Mondsichel, Sternenkreuze & feiner Lichtschweif',
         price: 65,
         artSvg: `
-          <svg class="w-full h-full" viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M554 16 A11 11 0 1 0 564 31 A8.5 8.5 0 1 1 554 16 Z" fill="rgba(253,224,71,0.34)"/>
-            <circle cx="470" cy="20" r="1.5" fill="rgba(254,240,138,0.65)"/>
-            <circle cx="502" cy="54" r="1.3" fill="rgba(199,210,254,0.6)"/>
-            <circle cx="435" cy="64" r="1.6" fill="rgba(254,240,138,0.55)"/>
-            <circle cx="526" cy="68" r="1.2" fill="rgba(255,255,255,0.55)"/>
-            <circle cx="385" cy="18" r="1.2" fill="rgba(199,210,254,0.5)"/>
+          <svg class="w-full h-full" viewBox="0 0 640 88" preserveAspectRatio="none" aria-hidden="true">
+            <circle cx="578" cy="30" r="24" fill="rgba(253,224,71,0.16)"/>
+            <path d="M582 14 A15 15 0 1 0 596 36 A11.5 11.5 0 1 1 582 14 Z" fill="rgba(254,240,138,0.88)"/>
+            <path d="M472 22 L475 29 L482 32 L475 35 L472 42 L469 35 L462 32 L469 29 Z" fill="rgba(254,249,195,0.85)"/>
+            <path d="M524 54 L526 59 L531 61 L526 63 L524 68 L522 63 L517 61 L522 59 Z" fill="rgba(199,210,254,0.85)"/>
+            <path d="M398 18 L400 22 L404 24 L400 26 L398 30 L396 26 L392 24 L396 22 Z" fill="rgba(253,224,71,0.72)"/>
+            <circle cx="436" cy="64" r="2" fill="rgba(254,240,138,0.8)"/>
+            <circle cx="502" cy="18" r="1.7" fill="rgba(224,231,255,0.8)"/>
+            <circle cx="556" cy="70" r="1.8" fill="rgba(254,240,138,0.75)"/>
+            <circle cx="352" cy="52" r="1.5" fill="rgba(199,210,254,0.7)"/>
+            <path d="M336 74 Q478 46 624 18" fill="none" stroke="rgba(165,180,252,0.22)" stroke-width="1.2" stroke-dasharray="3 7"/>
           </svg>
         `
       }
