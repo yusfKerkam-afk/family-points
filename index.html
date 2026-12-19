@@ -400,22 +400,22 @@
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/40">
       <div class="flex items-center gap-2 mb-3">
         <span class="text-2xl">✨</span>
-        <h3 class="text-lg font-bold text-emerald-300">Update (v3.9)</h3>
+        <h3 class="text-lg font-bold text-emerald-300">Update (v3.10)</h3>
       </div>
       <p class="text-xs text-slate-300 mb-4">Das ist neu:</p>
       
       <div class="space-y-2.5 mb-6 text-xs bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Haus-To-Do aufteilen:</b> Übernimm die Hälfte (15 Pkt) per <em>Aufteilen - 15 Pkt</em>; das To-Do wird aktualisiert und als <em>wurde aufgeteilt</em> markiert.</span>
+          <span class="text-slate-200"><b>Zimmer-Option bei Staub wischen:</b> Bei To-Dos kannst du jetzt auch Zimmer ergänzen.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>Lösch-Bestätigung bei To-Dos:</b> Ein Klick auf ✕ fragt jetzt sicherheitshalber nach.</span>
+          <span class="text-slate-200"><b>Suchleiste bei To-Do-Aufgaben:</b> Oben im Auswahlfenster schnell nach Aufgaben filtern.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Premium-Banner & Vorschau:</b> Aus v3.8 beibehalten.</span>
+          <span class="text-slate-200"><b>Uhrzeit bei To-Dos:</b> Zeigt direkt an, wann ein Eintrag hinzugefügt wurde.</span>
         </div>
       </div>
 
@@ -446,11 +446,15 @@
   <!-- TODO AUSWAHL MODAL -->
   <div id="todo-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in max-h-[90vh] overflow-y-auto overflow-x-hidden">
-      <div class="flex justify-between items-center mb-4">
+      <div class="flex justify-between items-center mb-3">
         <h3 class="text-base font-bold">📌 To-Do hinzufügen</h3>
         <button onclick="closeTodoModal()" class="smooth-btn text-slate-400 hover:text-white text-lg px-2 py-1 bg-slate-800 rounded-xl">✕</button>
       </div>
-      <p id="todo-modal-desc" class="text-xs text-slate-400 mb-4">Wähle eine Aufgabe aus, die erledigt werden muss:</p>
+      <div id="todo-search-wrap" class="mb-3">
+        <input type="search" id="todo-search-input" oninput="filterTodoSelector()" placeholder="🔍 Aufgabe suchen..."
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-white transition" />
+      </div>
+      <p id="todo-modal-desc" class="text-xs text-slate-400 mb-3">Wähle eine Aufgabe aus, die erledigt werden muss:</p>
       
       <div id="todo-extra-input-container" class="mb-4 hidden">
         <div class="flex justify-between items-center mb-1.5">
@@ -747,7 +751,7 @@
     const SUPABASE_URL = 'https://gnebmmsararwepwpoeek.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_cUtMwo3RBXrT1cbVSbZsWw_36iYbSXD';
     
-    const CURRENT_VERSION = '3.9';
+    const CURRENT_VERSION = '3.10';
     const PREFS_STORAGE_KEY = 'familypoints_user_prefs_v1';
     const FRESH_HIGHLIGHT_MS = 3 * 60 * 1000;
     const CHAT_DELETE_WINDOW_MS = 60 * 60 * 1000;
@@ -914,7 +918,7 @@
           { title: '🚽 2 Toiletten putzen', points: 20 }
         ]
       },
-      { title: '🧽 Staub wischen', points: 20 },
+      { title: '🧽 Staub wischen', points: 20, hasExtra: true },
       {
         title: '🧹 Boden wischen / Staub saugen',
         isAccordion: true,
@@ -1912,6 +1916,8 @@
     function openTodoModal() {
       resetTodoSelection();
       document.getElementById('todo-modal').classList.remove('hidden');
+      const searchInput = document.getElementById('todo-search-input');
+      if (searchInput) searchInput.focus();
     }
 
     function closeTodoModal() {
@@ -1924,30 +1930,87 @@
       document.getElementById('todo-extra-input').value = '';
       document.getElementById('todo-custom-points-group').classList.add('hidden');
       selectTodoCustomPoints(15);
+      const searchWrap = document.getElementById('todo-search-wrap');
+      const searchInput = document.getElementById('todo-search-input');
+      if (searchWrap) searchWrap.classList.remove('hidden');
+      if (searchInput) searchInput.value = '';
       document.getElementById('todo-modal-desc').style.display = 'block';
-      renderTodoSelectorModal();
+      renderTodoSelectorModal('');
     }
 
-    function renderTodoSelectorModal() {
+    function filterTodoSelector() {
+      const searchInput = document.getElementById('todo-search-input');
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      renderTodoSelectorModal(query);
+    }
+
+    function renderTodoSelectorModal(query = '') {
       const listContainer = document.getElementById('todo-selection-list');
-      let html = '';
+      const q = String(query || '').trim().toLowerCase();
+      const entries = [];
+
       TASK_CATEGORIES.forEach(cat => {
         if (cat.todoOverride) {
-          html += `<button type="button" onclick="handleTodoSelect('${escapeHtml(cat.todoOverride.title)}', ${cat.todoOverride.points}, false)" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-slate-200 font-medium"><span class="min-w-0">${escapeHtml(cat.todoOverride.title)}</span><span class="text-emerald-400 font-bold shrink-0">${cat.todoOverride.points} Pkt</span></button>`;
+          entries.push({
+            title: cat.todoOverride.title,
+            points: cat.todoOverride.points,
+            hasExtra: false,
+            isCustom: false,
+            hint: ''
+          });
         } else if (cat.isAccordion) {
           cat.subtasks.forEach(sub => {
             const subHasExtra = !!sub.hasExtra;
-            const extraHint = subHasExtra ? ' (mit Zimmer-Option)' : '';
-            html += `<button type="button" onclick="handleTodoSelect('${escapeHtml(sub.title)}', ${sub.points}, ${subHasExtra})" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center text-slate-200 font-medium gap-2"><span class="min-w-0">${escapeHtml(sub.title)}${extraHint}</span><span class="text-emerald-400 font-bold whitespace-nowrap shrink-0">${sub.points} Pkt</span></button>`;
+            entries.push({
+              title: sub.title,
+              points: sub.points,
+              hasExtra: subHasExtra,
+              isCustom: false,
+              hint: subHasExtra ? ' (mit Zimmer-Option)' : ''
+            });
           });
         } else if (cat.hasExtra) {
-          html += `<button type="button" onclick="handleTodoSelect('${escapeHtml(cat.title)}', ${cat.points}, true)" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-slate-200 font-medium"><span class="min-w-0">${escapeHtml(cat.title)} (mit Zimmer-Option)</span><span class="text-emerald-400 font-bold shrink-0">${cat.points} Pkt</span></button>`;
+          entries.push({
+            title: cat.title,
+            points: cat.points,
+            hasExtra: true,
+            isCustom: false,
+            hint: ' (mit Zimmer-Option)'
+          });
         } else {
-          html += `<button type="button" onclick="handleTodoSelect('${escapeHtml(cat.title)}', ${cat.points}, false)" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-slate-200 font-medium"><span class="min-w-0">${escapeHtml(cat.title)}</span><span class="text-emerald-400 font-bold shrink-0">${cat.points} Pkt</span></button>`;
+          entries.push({
+            title: cat.title,
+            points: cat.points,
+            hasExtra: false,
+            isCustom: false,
+            hint: ''
+          });
         }
       });
-      html += `<button type="button" onclick="handleTodoSelect('CUSTOM', 15, false)" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-emerald-300 font-semibold"><span class="min-w-0">✨ Eigene Aufgabe eingeben...</span><span class="shrink-0">0–15 Pkt</span></button>`;
-      listContainer.innerHTML = html;
+
+      entries.push({
+        title: '✨ Eigene Aufgabe eingeben...',
+        points: 15,
+        hasExtra: false,
+        isCustom: true,
+        hint: ''
+      });
+
+      const filtered = q
+        ? entries.filter(item => `${item.title} ${item.hint} ${item.points} pkt`.toLowerCase().includes(q))
+        : entries;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Keine passende Aufgabe gefunden.</p>`;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(item => {
+        if (item.isCustom) {
+          return `<button type="button" onclick="handleTodoSelect('CUSTOM', 15, false)" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-emerald-300 font-semibold"><span class="min-w-0">${escapeHtml(item.title)}</span><span class="shrink-0">0–15 Pkt</span></button>`;
+        }
+        return `<button type="button" onclick="handleTodoSelect('${escapeHtml(item.title)}', ${item.points}, ${item.hasExtra})" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-slate-200 font-medium"><span class="min-w-0">${escapeHtml(item.title)}${escapeHtml(item.hint)}</span><span class="text-emerald-400 font-bold whitespace-nowrap shrink-0">${item.points} Pkt</span></button>`;
+      }).join('');
     }
 
     function handleTodoSelect(title, points, hasExtra) {
@@ -1956,6 +2019,7 @@
       const extraInput = document.getElementById('todo-extra-input');
       const todoPointsGroup = document.getElementById('todo-custom-points-group');
       const confirmBtn = document.getElementById('todo-confirm-btn');
+      const searchWrap = document.getElementById('todo-search-wrap');
 
       if (title === 'CUSTOM') {
         extraLabel.textContent = 'Punkte wählen & Aufgabe eingeben:';
@@ -1963,6 +2027,7 @@
         todoPointsGroup.classList.remove('hidden');
         selectTodoCustomPoints(15);
         extraContainer.classList.remove('hidden');
+        if (searchWrap) searchWrap.classList.add('hidden');
         document.getElementById('todo-modal-desc').style.display = 'none';
         document.getElementById('todo-selection-list').innerHTML = '';
         extraInput.value = '';
@@ -1976,6 +2041,7 @@
         extraInput.placeholder = 'z. B. Wohnzimmer & Flur (optional)...';
         todoPointsGroup.classList.add('hidden');
         extraContainer.classList.remove('hidden');
+        if (searchWrap) searchWrap.classList.add('hidden');
         document.getElementById('todo-modal-desc').style.display = 'none';
         document.getElementById('todo-selection-list').innerHTML = '';
         extraInput.value = '';
@@ -2145,21 +2211,23 @@
         const creator = normalizeName(t.created_by);
         const canSplit = isSplittableHouseTodo(t);
         const wasSplit = isSplitTodo(t);
+        const addedTime = t.created_at ? `${formatDateTime(t.created_at)} Uhr` : '';
 
         const pointsBadge = pts > 0
           ? `<span class="text-[10px] text-emerald-400 mt-0.5 block">+${pts} Pkt (von ${escapeHtml(creator)})</span>`
           : `<span class="text-[10px] text-slate-400 mt-0.5 block">0 Pkt • Notiz/To-Do (von ${escapeHtml(creator)})</span>`;
 
-        const splitMeta = wasSplit
-          ? `<span class="text-[10px] text-amber-300/90 italic mt-0.5 block">wurde aufgeteilt</span>`
-          : '';
+        const metaLines = [
+          addedTime ? `<span class="text-[10px] text-slate-500 block">🕒 ${escapeHtml(addedTime)}</span>` : '',
+          wasSplit ? `<span class="text-[10px] text-amber-300/90 italic block">wurde aufgeteilt</span>` : ''
+        ].filter(Boolean).join('');
 
         return `
           <div class="smooth-card ${isNewEntry ? 'pop-in' : ''} flex items-start justify-between p-2.5 sm:p-3 rounded-xl border text-xs gap-2.5 bg-slate-900/60 border-slate-800">
             <div class="flex-1 min-w-0 pr-1">
               <span class="text-slate-200 font-medium block break-words">${escapeHtml(t.text)}</span>
               ${pointsBadge}
-              ${splitMeta}
+              ${metaLines ? `<div class="mt-0.5 space-y-0.5">${metaLines}</div>` : ''}
             </div>
             <div class="flex flex-col items-end gap-1.5 shrink-0 pt-0.5">
               <div class="flex items-center gap-1.5">
