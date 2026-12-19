@@ -400,22 +400,18 @@
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/40">
       <div class="flex items-center gap-2 mb-3">
         <span class="text-2xl">✨</span>
-        <h3 class="text-lg font-bold text-emerald-300">Update (v3.10)</h3>
+        <h3 class="text-lg font-bold text-emerald-300">Update (v3.11)</h3>
       </div>
       <p class="text-xs text-slate-300 mb-4">Das ist neu:</p>
       
       <div class="space-y-2.5 mb-6 text-xs bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Zimmer-Option bei Staub wischen:</b> Bei To-Dos kannst du jetzt auch Zimmer ergänzen.</span>
+          <span class="text-slate-200"><b>Einmaliges Aufteilen gefixt:</b> Nach dem Teilen verschwindet der Button dauerhaft und es bleibt nur <em>wurde aufgeteilt</em> bis zum Erledigen.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>Suchleiste bei To-Do-Aufgaben:</b> Oben im Auswahlfenster schnell nach Aufgaben filtern.</span>
-        </div>
-        <div class="flex items-start gap-2">
-          <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Uhrzeit bei To-Dos:</b> Zeigt direkt an, wann ein Eintrag hinzugefügt wurde.</span>
+          <span class="text-slate-200"><b>Zimmer-Option & Suche:</b> Aus v3.10 beibehalten.</span>
         </div>
       </div>
 
@@ -751,8 +747,9 @@
     const SUPABASE_URL = 'https://gnebmmsararwepwpoeek.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_cUtMwo3RBXrT1cbVSbZsWw_36iYbSXD';
     
-    const CURRENT_VERSION = '3.10';
+    const CURRENT_VERSION = '3.11';
     const PREFS_STORAGE_KEY = 'familypoints_user_prefs_v1';
+    const SPLIT_TODOS_STORAGE_KEY = 'familypoints_split_todos_v1';
     const FRESH_HIGHLIGHT_MS = 3 * 60 * 1000;
     const CHAT_DELETE_WINDOW_MS = 60 * 60 * 1000;
 
@@ -961,6 +958,36 @@
       'ibo boss': 'Iboboss',
       'iboboss': 'Iboboss'
     };
+
+    function loadSplitTodoIds() {
+      try {
+        const raw = localStorage.getItem(SPLIT_TODOS_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.map(String) : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    const splitTodoIds = loadSplitTodoIds();
+    const splittingTodoIds = new Set();
+
+    function saveSplitTodoIds() {
+      try {
+        localStorage.setItem(SPLIT_TODOS_STORAGE_KEY, JSON.stringify(Array.from(splitTodoIds)));
+      } catch (_) {}
+    }
+
+    function markTodoAsSplit(id) {
+      splitTodoIds.add(String(id));
+      saveSplitTodoIds();
+    }
+
+    function unmarkTodoAsSplit(id) {
+      splitTodoIds.delete(String(id));
+      splittingTodoIds.delete(String(id));
+      saveSplitTodoIds();
+    }
 
     function getActiveCardTheme(prof) {
       const unlocked = Array.isArray(prof?.unlocked_items) ? prof.unlocked_items : [];
@@ -1224,18 +1251,19 @@
     let knownChatIds = null;
     let knownTodoIds = null;
 
-    function isSplittableHouseTodo(todo) {
-      if (!todo) return false;
-      const pts = parseInt(todo.points, 10) || 0;
-      const txt = String(todo.text || '').toLowerCase();
-      const alreadySplit = txt.includes('hälfte haus') || txt.includes('wurde aufgeteilt');
-      return !alreadySplit && pts === 30 && (txt.includes('ganzes haus') || txt.includes('mehr'));
-    }
-
     function isSplitTodo(todo) {
       if (!todo) return false;
+      if (splitTodoIds.has(String(todo.id))) return true;
       const txt = String(todo.text || '').toLowerCase();
       return txt.includes('hälfte haus') || txt.includes('wurde aufgeteilt');
+    }
+
+    function isSplittableHouseTodo(todo) {
+      if (!todo) return false;
+      if (isSplitTodo(todo) || splittingTodoIds.has(String(todo.id))) return false;
+      const pts = parseInt(todo.points, 10) || 0;
+      const txt = String(todo.text || '').toLowerCase();
+      return pts === 30 && (txt.includes('ganzes haus') || txt.includes('mehr'));
     }
 
     function setActivityFilter(mode) {
@@ -1517,6 +1545,7 @@
         triggerGentleHaptic();
         const { error } = await db.from('family_todos').delete().eq('id', id);
         if (error) return showToast('Fehler beim Löschen: ' + error.message, true);
+        unmarkTodoAsSplit(id);
         todos = todos.filter(t => String(t.id) !== String(id));
         renderTodos();
         showToast('To-Do entfernt.');
@@ -2091,7 +2120,23 @@
       knownChatIds = new Set(chatMessages.map(m => String(m.id)));
 
       const { data: todoData } = await db.from('family_todos').select('*').order('created_at', { ascending: false });
-      todos = todoData || [];
+      const loadedTodos = todoData || [];
+      const activeIds = new Set(loadedTodos.map(t => String(t.id)));
+      Array.from(splitTodoIds).forEach(id => {
+        if (!activeIds.has(id)) splitTodoIds.delete(id);
+      });
+      saveSplitTodoIds();
+
+      todos = loadedTodos.map(t => {
+        if (splitTodoIds.has(String(t.id)) && (parseInt(t.points, 10) || 0) === 30) {
+          return {
+            ...t,
+            text: '🧹 Boden wischen / Staubsaugen (Hälfte Haus)',
+            points: 15
+          };
+        }
+        return t;
+      });
       renderTodos();
       knownTodoIds = new Set(todos.map(t => String(t.id)));
 
@@ -2171,31 +2216,50 @@
         playGentleFeedback('both');
       }
       await addTask(taskTitle, numericPoints);
-      await db.from('family_todos').delete().eq('id', id);
+      const { error } = await db.from('family_todos').delete().eq('id', id);
+      if (!error) {
+        unmarkTodoAsSplit(id);
+        todos = todos.filter(t => String(t.id) !== String(id));
+        renderTodos();
+      }
     }
 
     async function splitTodo(event, id) {
-      const todo = todos.find(t => String(t.id) === String(id));
+      const key = String(id);
+      const todo = todos.find(t => String(t.id) === key);
       if (!todo || !isSplittableHouseTodo(todo)) return;
+
+      splittingTodoIds.add(key);
+      markTodoAsSplit(key);
 
       const halfPoints = 15;
       const updatedText = '🧹 Boden wischen / Staubsaugen (Hälfte Haus)';
 
-      showPointsAnimation(halfPoints, event);
-      await addTask(`${updatedText} (1. Hälfte übernommen)`, halfPoints);
-
-      const { error } = await db
-        .from('family_todos')
-        .update({ text: updatedText, points: halfPoints })
-        .eq('id', id);
-
-      if (error) {
-        return showToast('Fehler beim Aufteilen: ' + error.message, true);
-      }
-
       todo.text = updatedText;
       todo.points = halfPoints;
       renderTodos();
+
+      showPointsAnimation(halfPoints, event);
+      await addTask(`${updatedText} (1. Hälfte übernommen)`, halfPoints);
+
+      const { data, error } = await db
+        .from('family_todos')
+        .update({ text: updatedText, points: halfPoints })
+        .eq('id', id)
+        .select();
+
+      splittingTodoIds.delete(key);
+
+      if (error) {
+        showToast('Aufgeteilt (Hinweis: DB-Update blockiert: ' + error.message + ')', true);
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        showToast('Aufgeteilt (Hinweis: Supabase-Rechte für Update prüfen)', true);
+        return;
+      }
+
       showToast('Auftrag aufgeteilt! +15 Pkt gutgeschrieben.');
     }
 
