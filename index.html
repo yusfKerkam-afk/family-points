@@ -411,7 +411,7 @@
         </div>
         <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>Aufteilen-Schalter (✓ / ✕):</b> Der Aufteilen-Button erscheint nur bei To-Dos, für die du das Teilen aktiviert hast.</span>
+          <span class="text-slate-200"><b>Toggle-Switch für Aufteilen:</b> Grau = aus, grün = an. Der Aufteilen-Button erscheint nur bei aktivierter Option.</span>
         </div>
       </div>
 
@@ -459,13 +459,18 @@
         </div>
 
         <div id="todo-custom-options" class="hidden space-y-2.5 mb-2.5">
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
-            <span class="text-xs font-medium text-slate-300">Aufteilen erlauben?</span>
-            <button type="button" id="todo-splittable-toggle" onclick="toggleTodoSplittable()"
-              class="smooth-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
-              ✕ Nein
-            </button>
-          </div>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 cursor-pointer select-none">
+            <div>
+              <span class="text-xs font-semibold text-slate-200 block">Aufteilen erlauben</span>
+              <span id="todo-splittable-hint" class="text-[10px] text-slate-400 block">Aus – kein Aufteilen-Button</span>
+            </div>
+
+            <div class="relative shrink-0">
+              <input type="checkbox" id="todo-splittable-toggle" onchange="toggleTodoSplittable(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-700 rounded-full transition-colors duration-200 peer-checked:bg-emerald-500 peer-disabled:opacity-40"></div>
+              <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 peer-checked:translate-x-5"></div>
+            </div>
+          </label>
         </div>
 
         <div class="flex gap-2">
@@ -1275,25 +1280,36 @@
       return hasSplittableMarker(todo.text);
     }
 
-    function toggleTodoSplittable() {
-      if (selectedTodoCustomPoints <= 0) {
+    function toggleTodoSplittable(isChecked) {
+      if (isChecked && selectedTodoCustomPoints <= 0) {
         selectedTodoSplittable = false;
         updateTodoSplittableUI();
         return showToast('Bei 0 Punkten kann nichts aufgeteilt werden.', true);
       }
-      selectedTodoSplittable = !selectedTodoSplittable;
+      selectedTodoSplittable = !!isChecked;
       updateTodoSplittableUI();
     }
 
     function updateTodoSplittableUI() {
-      const btn = document.getElementById('todo-splittable-toggle');
-      if (!btn) return;
-      if (selectedTodoSplittable && selectedTodoCustomPoints > 0) {
-        btn.className = 'smooth-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/30 text-emerald-300 border border-emerald-500/50';
-        btn.textContent = '✓ Ja (aufteilbar)';
-      } else {
-        btn.className = 'smooth-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700';
-        btn.textContent = '✕ Nein';
+      const input = document.getElementById('todo-splittable-toggle');
+      const hint = document.getElementById('todo-splittable-hint');
+      if (!input) return;
+
+      const isDisabled = selectedTodoCustomPoints <= 0;
+      input.disabled = isDisabled;
+      input.checked = !isDisabled && selectedTodoSplittable;
+
+      if (hint) {
+        if (isDisabled) {
+          hint.textContent = 'Bei 0 Punkten nicht möglich';
+          hint.className = 'text-[10px] text-slate-500 block';
+        } else if (input.checked) {
+          hint.textContent = 'Aktiv – Button erscheint in der Liste';
+          hint.className = 'text-[10px] text-emerald-400 block';
+        } else {
+          hint.textContent = 'Aus – kein Aufteilen-Button';
+          hint.className = 'text-[10px] text-slate-400 block';
+        }
       }
     }
 
