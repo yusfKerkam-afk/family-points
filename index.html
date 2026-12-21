@@ -400,18 +400,18 @@
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/40">
       <div class="flex items-center gap-2 mb-3">
         <span class="text-2xl">✨</span>
-        <h3 class="text-lg font-bold text-emerald-300">Update (v3.11)</h3>
+        <h3 class="text-lg font-bold text-emerald-300">Update (v3.12)</h3>
       </div>
       <p class="text-xs text-slate-300 mb-4">Das ist neu:</p>
       
       <div class="space-y-2.5 mb-6 text-xs bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Einmaliges Aufteilen gefixt:</b> Nach dem Teilen verschwindet der Button dauerhaft und es bleibt nur <em>wurde aufgeteilt</em> bis zum Erledigen.</span>
+          <span class="text-slate-200"><b>Punkte-Dropdown bis +20 Pkt:</b> Übersichtliche Auswahl direkt neben dem Eingabefeld bei eigenen To-Dos.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>Zimmer-Option & Suche:</b> Aus v3.10 beibehalten.</span>
+          <span class="text-slate-200"><b>Aufteilen-Schalter (✓ / ✕):</b> Der Aufteilen-Button erscheint nur bei To-Dos, für die du das Teilen aktiviert hast.</span>
         </div>
       </div>
 
@@ -458,28 +458,27 @@
           <button type="button" onclick="resetTodoSelection()" class="text-[11px] text-slate-400 hover:text-white underline">← Abbrechen</button>
         </div>
 
-        <div id="todo-custom-points-group" class="hidden grid grid-cols-4 gap-1.5 mb-2.5 p-1 rounded-xl bg-slate-900/90 border border-slate-700/80">
-          <button type="button" onclick="selectTodoCustomPoints(0)" data-todo-pts="0"
-            class="todo-pts-btn smooth-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">
-            0 Pkt
-          </button>
-          <button type="button" onclick="selectTodoCustomPoints(5)" data-todo-pts="5"
-            class="todo-pts-btn smooth-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">
-            +5 Pkt
-          </button>
-          <button type="button" onclick="selectTodoCustomPoints(10)" data-todo-pts="10"
-            class="todo-pts-btn smooth-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">
-            +10 Pkt
-          </button>
-          <button type="button" onclick="selectTodoCustomPoints(15)" data-todo-pts="15"
-            class="todo-pts-btn smooth-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600/30 text-emerald-300 border border-emerald-500/50">
-            +15 Pkt
-          </button>
+        <div id="todo-custom-options" class="hidden space-y-2.5 mb-2.5">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
+            <span class="text-xs font-medium text-slate-300">Aufteilen erlauben?</span>
+            <button type="button" id="todo-splittable-toggle" onclick="toggleTodoSplittable()"
+              class="smooth-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+              ✕ Nein
+            </button>
+          </div>
         </div>
 
-        <div class="flex gap-2.5">
+        <div class="flex gap-2">
           <input type="text" id="todo-extra-input" placeholder="..."
             class="w-full min-w-0 flex-1 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/50 text-xs text-white focus:outline-none" />
+          <select id="todo-custom-points-select" onchange="selectTodoCustomPoints(this.value)"
+            class="hidden px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/50 text-xs font-bold text-emerald-300 focus:outline-none shrink-0 cursor-pointer">
+            <option value="0">0 Pkt</option>
+            <option value="5">+5 Pkt</option>
+            <option value="10">+10 Pkt</option>
+            <option value="15" selected>+15 Pkt</option>
+            <option value="20">+20 Pkt</option>
+          </select>
           <button type="button" id="todo-confirm-btn" class="smooth-btn px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl whitespace-nowrap shrink-0">Hinzufügen</button>
         </div>
       </div>
@@ -747,9 +746,10 @@
     const SUPABASE_URL = 'https://gnebmmsararwepwpoeek.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_cUtMwo3RBXrT1cbVSbZsWw_36iYbSXD';
     
-    const CURRENT_VERSION = '3.11';
+    const CURRENT_VERSION = '3.12';
     const PREFS_STORAGE_KEY = 'familypoints_user_prefs_v1';
     const SPLIT_TODOS_STORAGE_KEY = 'familypoints_split_todos_v1';
+    const SPLITTABLE_MARKER = ' [[SPLITTABLE]]';
     const FRESH_HIGHLIGHT_MS = 3 * 60 * 1000;
     const CHAT_DELETE_WINDOW_MS = 60 * 60 * 1000;
 
@@ -987,6 +987,14 @@
       splitTodoIds.delete(String(id));
       splittingTodoIds.delete(String(id));
       saveSplitTodoIds();
+    }
+
+    function hasSplittableMarker(text) {
+      return String(text || '').includes(SPLITTABLE_MARKER);
+    }
+
+    function getCleanTodoText(text) {
+      return String(text || '').replace(SPLITTABLE_MARKER, '').trim();
     }
 
     function getActiveCardTheme(prof) {
@@ -1244,6 +1252,7 @@
     let activeReactionPopupId = null;
     let selectedCustomTaskPoints = 15;
     let selectedTodoCustomPoints = 15;
+    let selectedTodoSplittable = false;
     let activityFilter = 'all';
     let winnerModalCloseTimer = null;
 
@@ -1254,16 +1263,38 @@
     function isSplitTodo(todo) {
       if (!todo) return false;
       if (splitTodoIds.has(String(todo.id))) return true;
-      const txt = String(todo.text || '').toLowerCase();
-      return txt.includes('hälfte haus') || txt.includes('wurde aufgeteilt');
+      const txt = getCleanTodoText(todo.text).toLowerCase();
+      return txt.includes('hälfte haus') || txt.includes('hälfte)') || txt.includes('wurde aufgeteilt');
     }
 
     function isSplittableHouseTodo(todo) {
       if (!todo) return false;
       if (isSplitTodo(todo) || splittingTodoIds.has(String(todo.id))) return false;
       const pts = parseInt(todo.points, 10) || 0;
-      const txt = String(todo.text || '').toLowerCase();
-      return pts === 30 && (txt.includes('ganzes haus') || txt.includes('mehr'));
+      if (pts <= 0) return false;
+      return hasSplittableMarker(todo.text);
+    }
+
+    function toggleTodoSplittable() {
+      if (selectedTodoCustomPoints <= 0) {
+        selectedTodoSplittable = false;
+        updateTodoSplittableUI();
+        return showToast('Bei 0 Punkten kann nichts aufgeteilt werden.', true);
+      }
+      selectedTodoSplittable = !selectedTodoSplittable;
+      updateTodoSplittableUI();
+    }
+
+    function updateTodoSplittableUI() {
+      const btn = document.getElementById('todo-splittable-toggle');
+      if (!btn) return;
+      if (selectedTodoSplittable && selectedTodoCustomPoints > 0) {
+        btn.className = 'smooth-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/30 text-emerald-300 border border-emerald-500/50';
+        btn.textContent = '✓ Ja (aufteilbar)';
+      } else {
+        btn.className = 'smooth-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700';
+        btn.textContent = '✕ Nein';
+      }
     }
 
     function setActivityFilter(mode) {
@@ -1295,15 +1326,11 @@
     }
 
     function selectTodoCustomPoints(pts) {
-      selectedTodoCustomPoints = pts;
-      document.querySelectorAll('.todo-pts-btn').forEach(btn => {
-        const val = parseInt(btn.getAttribute('data-todo-pts'), 10);
-        if (val === pts) {
-          btn.className = 'todo-pts-btn smooth-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600/30 text-emerald-300 border border-emerald-500/50';
-        } else {
-          btn.className = 'todo-pts-btn smooth-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent';
-        }
-      });
+      selectedTodoCustomPoints = parseInt(pts, 10) || 0;
+      const sel = document.getElementById('todo-custom-points-select');
+      if (sel) sel.value = String(selectedTodoCustomPoints);
+      if (selectedTodoCustomPoints <= 0) selectedTodoSplittable = false;
+      updateTodoSplittableUI();
     }
 
     function renderAvatarBadge(userName, size = 'md') {
@@ -1531,7 +1558,7 @@
 
     function confirmDeleteTodo(id) {
       const todo = todos.find(item => String(item.id) === String(id));
-      const label = todo ? `"${escapeHtml(todo.text)}"` : 'dieses To-Do';
+      const label = todo ? `"${escapeHtml(getCleanTodoText(todo.text))}"` : 'dieses To-Do';
 
       document.getElementById('confirm-modal-title').textContent = 'To-Do löschen?';
       document.getElementById('confirm-modal-desc').textContent = `Möchtest du ${label} wirklich aus der To-Do-Liste entfernen?`;
@@ -1957,7 +1984,9 @@
     function resetTodoSelection() {
       document.getElementById('todo-extra-input-container').classList.add('hidden');
       document.getElementById('todo-extra-input').value = '';
-      document.getElementById('todo-custom-points-group').classList.add('hidden');
+      document.getElementById('todo-custom-options').classList.add('hidden');
+      document.getElementById('todo-custom-points-select').classList.add('hidden');
+      selectedTodoSplittable = false;
       selectTodoCustomPoints(15);
       const searchWrap = document.getElementById('todo-search-wrap');
       const searchInput = document.getElementById('todo-search-input');
@@ -2036,7 +2065,7 @@
 
       listContainer.innerHTML = filtered.map(item => {
         if (item.isCustom) {
-          return `<button type="button" onclick="handleTodoSelect('CUSTOM', 15, false)" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-emerald-300 font-semibold"><span class="min-w-0">${escapeHtml(item.title)}</span><span class="shrink-0">0–15 Pkt</span></button>`;
+          return `<button type="button" onclick="handleTodoSelect('CUSTOM', 15, false)" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-emerald-300 font-semibold"><span class="min-w-0">${escapeHtml(item.title)}</span><span class="shrink-0">0–20 Pkt</span></button>`;
         }
         return `<button type="button" onclick="handleTodoSelect('${escapeHtml(item.title)}', ${item.points}, ${item.hasExtra})" class="smooth-btn w-full p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-600/20 border border-slate-700 text-xs text-left flex justify-between items-center gap-2 text-slate-200 font-medium"><span class="min-w-0">${escapeHtml(item.title)}${escapeHtml(item.hint)}</span><span class="text-emerald-400 font-bold whitespace-nowrap shrink-0">${item.points} Pkt</span></button>`;
       }).join('');
@@ -2046,14 +2075,17 @@
       const extraContainer = document.getElementById('todo-extra-input-container');
       const extraLabel = document.getElementById('todo-extra-label');
       const extraInput = document.getElementById('todo-extra-input');
-      const todoPointsGroup = document.getElementById('todo-custom-points-group');
+      const customOptions = document.getElementById('todo-custom-options');
+      const customSelect = document.getElementById('todo-custom-points-select');
       const confirmBtn = document.getElementById('todo-confirm-btn');
       const searchWrap = document.getElementById('todo-search-wrap');
 
       if (title === 'CUSTOM') {
-        extraLabel.textContent = 'Punkte wählen & Aufgabe eingeben:';
-        extraInput.placeholder = 'z. B. Notiz oder Aufgabe eingeben...';
-        todoPointsGroup.classList.remove('hidden');
+        extraLabel.textContent = 'Eigene Aufgabe schreiben:';
+        extraInput.placeholder = 'z. B. Keller aufräumen...';
+        customOptions.classList.remove('hidden');
+        customSelect.classList.remove('hidden');
+        selectedTodoSplittable = false;
         selectTodoCustomPoints(15);
         extraContainer.classList.remove('hidden');
         if (searchWrap) searchWrap.classList.add('hidden');
@@ -2068,7 +2100,8 @@
       if (hasExtra) {
         extraLabel.textContent = `Welche Zimmer? (${title}, +${points} Pkt)`;
         extraInput.placeholder = 'z. B. Wohnzimmer & Flur (optional)...';
-        todoPointsGroup.classList.add('hidden');
+        customOptions.classList.add('hidden');
+        customSelect.classList.add('hidden');
         extraContainer.classList.remove('hidden');
         if (searchWrap) searchWrap.classList.add('hidden');
         document.getElementById('todo-modal-desc').style.display = 'none';
@@ -2086,7 +2119,8 @@
       const inputVal = document.getElementById('todo-extra-input').value.trim();
       const finalPoints = selectedTodoCustomPoints;
       if (!inputVal) return showToast('Bitte gib eine Aufgabe ein!', true);
-      await addTodoItem('✨ ' + inputVal, finalPoints);
+      const marker = (selectedTodoSplittable && finalPoints > 0) ? SPLITTABLE_MARKER : '';
+      await addTodoItem('✨ ' + inputVal + marker, finalPoints);
     }
 
     async function confirmExtraTodo(baseTitle, points) {
@@ -2184,14 +2218,14 @@
       const { error } = await db.from('family_tasks').insert([{
         user_id: currentUser.id,
         user_name: userName,
-        task_title: taskTitle,
+        task_title: getCleanTodoText(taskTitle),
         points: points
       }]);
       if (error) return showToast('Fehler: ' + error.message, true);
       if (points > 0) {
         showToast(`+${points} Points für ${userName}!`);
       } else {
-        showToast(`"${taskTitle}" als erledigt vermerkt (0 Points).`);
+        showToast(`"${getCleanTodoText(taskTitle)}" als erledigt vermerkt (0 Points).`);
       }
     }
 
@@ -2205,17 +2239,18 @@
       });
       if (error) return showToast('Fehler beim Speichern: ' + error.message, true);
       closeTodoModal();
-      showToast(`"${cleanTitle}" zur To-Do-Liste hinzugefügt!`);
+      showToast(`"${getCleanTodoText(cleanTitle)}" zur To-Do-Liste hinzugefügt!`);
     }
 
     async function completeTodo(event, id, taskTitle, points) {
       const numericPoints = parseInt(points, 10) || 0;
+      const cleanTitle = getCleanTodoText(taskTitle);
       if (numericPoints > 0) {
         showPointsAnimation(numericPoints, event);
       } else {
         playGentleFeedback('both');
       }
-      await addTask(taskTitle, numericPoints);
+      await addTask(cleanTitle, numericPoints);
       const { error } = await db.from('family_todos').delete().eq('id', id);
       if (!error) {
         unmarkTodoAsSplit(id);
@@ -2232,19 +2267,22 @@
       splittingTodoIds.add(key);
       markTodoAsSplit(key);
 
-      const halfPoints = 15;
-      const updatedText = '🧹 Boden wischen / Staubsaugen (Hälfte Haus)';
+      const originalPts = parseInt(todo.points, 10) || 0;
+      const firstHalfPts = Math.ceil(originalPts / 2);
+      const secondHalfPts = Math.max(0, originalPts - firstHalfPts);
+      const baseText = getCleanTodoText(todo.text);
+      const updatedText = `${baseText} (Hälfte)`;
 
       todo.text = updatedText;
-      todo.points = halfPoints;
+      todo.points = secondHalfPts;
       renderTodos();
 
-      showPointsAnimation(halfPoints, event);
-      await addTask(`${updatedText} (1. Hälfte übernommen)`, halfPoints);
+      showPointsAnimation(firstHalfPts, event);
+      await addTask(`${updatedText} (1. Hälfte übernommen)`, firstHalfPts);
 
       const { data, error } = await db
         .from('family_todos')
-        .update({ text: updatedText, points: halfPoints })
+        .update({ text: updatedText, points: secondHalfPts })
         .eq('id', id)
         .select();
 
@@ -2260,7 +2298,7 @@
         return;
       }
 
-      showToast('Auftrag aufgeteilt! +15 Pkt gutgeschrieben.');
+      showToast(`Auftrag aufgeteilt! +${firstHalfPts} Pkt gutgeschrieben.`);
     }
 
     function renderTodos() {
@@ -2271,10 +2309,12 @@
       }
       container.innerHTML = todos.map(t => {
         const pts = parseInt(t.points, 10) || 0;
+        const displayText = getCleanTodoText(t.text);
         const isNewEntry = knownTodoIds !== null && !knownTodoIds.has(String(t.id));
         const creator = normalizeName(t.created_by);
         const canSplit = isSplittableHouseTodo(t);
         const wasSplit = isSplitTodo(t);
+        const splitBtnPts = Math.ceil(pts / 2);
         const addedTime = t.created_at ? `${formatDateTime(t.created_at)} Uhr` : '';
 
         const pointsBadge = pts > 0
@@ -2289,18 +2329,18 @@
         return `
           <div class="smooth-card ${isNewEntry ? 'pop-in' : ''} flex items-start justify-between p-2.5 sm:p-3 rounded-xl border text-xs gap-2.5 bg-slate-900/60 border-slate-800">
             <div class="flex-1 min-w-0 pr-1">
-              <span class="text-slate-200 font-medium block break-words">${escapeHtml(t.text)}</span>
+              <span class="text-slate-200 font-medium block break-words">${escapeHtml(displayText)}</span>
               ${pointsBadge}
               ${metaLines ? `<div class="mt-0.5 space-y-0.5">${metaLines}</div>` : ''}
             </div>
             <div class="flex flex-col items-end gap-1.5 shrink-0 pt-0.5">
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="completeTodo(event, '${t.id}', '${escapeHtml(t.text).replace(/'/g, "\\'")}', ${pts})" class="smooth-btn text-emerald-300 hover:text-emerald-200 font-bold px-2 py-1 bg-emerald-950/80 rounded-lg text-[11px] whitespace-nowrap">✓ Erledigen</button>
+                <button type="button" onclick="completeTodo(event, '${t.id}', '${escapeHtml(displayText).replace(/'/g, "\\'")}', ${pts})" class="smooth-btn text-emerald-300 hover:text-emerald-200 font-bold px-2 py-1 bg-emerald-950/80 rounded-lg text-[11px] whitespace-nowrap">✓ Erledigen</button>
                 <button type="button" onclick="confirmDeleteTodo('${t.id}')" class="smooth-btn text-slate-500 hover:text-red-400 px-1.5 py-1 text-xs" title="To-Do löschen">✕</button>
               </div>
               ${canSplit ? `
                 <button type="button" onclick="splitTodo(event, '${t.id}')" class="smooth-btn text-amber-200 hover:text-amber-100 font-bold px-2 py-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 rounded-lg text-[10px] whitespace-nowrap">
-                  Aufteilen - 15 Pkt
+                  Aufteilen - ${splitBtnPts} Pkt
                 </button>
               ` : ''}
             </div>
