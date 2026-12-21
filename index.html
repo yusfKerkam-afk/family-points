@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
@@ -400,18 +400,18 @@
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/40">
       <div class="flex items-center gap-2 mb-3">
         <span class="text-2xl">✨</span>
-        <h3 class="text-lg font-bold text-emerald-300">Update (v3.12)</h3>
+        <h3 class="text-lg font-bold text-emerald-300">Update (v3.13)</h3>
       </div>
       <p class="text-xs text-slate-300 mb-4">Das ist neu:</p>
       
       <div class="space-y-2.5 mb-6 text-xs bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Punkte-Dropdown bis +20 Pkt:</b> Übersichtliche Auswahl direkt neben dem Eingabefeld bei eigenen To-Dos.</span>
+          <span class="text-slate-200"><b>Staubsaugen (ganzes Haus):</b> Die Aufteilen-Funktion ist bei 30-Pkt-Hausaufgaben wieder automatisch aktiv.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>Toggle-Switch für Aufteilen:</b> Grau = aus, grün = an. Der Aufteilen-Button erscheint nur bei aktivierter Option.</span>
+          <span class="text-slate-200"><b>Toggle-Switch für eigene To-Dos:</b> Grau = aus, grün = an. Der Aufteilen-Button erscheint dort nur bei aktivierter Option.</span>
         </div>
       </div>
 
@@ -751,7 +751,7 @@
     const SUPABASE_URL = 'https://gnebmmsararwepwpoeek.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_cUtMwo3RBXrT1cbVSbZsWw_36iYbSXD';
     
-    const CURRENT_VERSION = '3.12';
+    const CURRENT_VERSION = '3.13';
     const PREFS_STORAGE_KEY = 'familypoints_user_prefs_v1';
     const SPLIT_TODOS_STORAGE_KEY = 'familypoints_split_todos_v1';
     const SPLITTABLE_MARKER = ' [[SPLITTABLE]]';
@@ -1277,7 +1277,9 @@
       if (isSplitTodo(todo) || splittingTodoIds.has(String(todo.id))) return false;
       const pts = parseInt(todo.points, 10) || 0;
       if (pts <= 0) return false;
-      return hasSplittableMarker(todo.text);
+      if (hasSplittableMarker(todo.text)) return true;
+      const txt = getCleanTodoText(todo.text).toLowerCase();
+      return pts === 30 && (txt.includes('ganzes haus') || txt.includes('mehr'));
     }
 
     function toggleTodoSplittable(isChecked) {
@@ -2287,7 +2289,10 @@
       const firstHalfPts = Math.ceil(originalPts / 2);
       const secondHalfPts = Math.max(0, originalPts - firstHalfPts);
       const baseText = getCleanTodoText(todo.text);
-      const updatedText = `${baseText} (Hälfte)`;
+      const isHouseTodo = originalPts === 30 && (baseText.toLowerCase().includes('ganzes haus') || baseText.toLowerCase().includes('mehr'));
+      const updatedText = isHouseTodo
+        ? '🧹 Boden wischen / Staubsaugen (Hälfte Haus)'
+        : `${baseText} (Hälfte)`;
 
       todo.text = updatedText;
       todo.points = secondHalfPts;
@@ -2351,7 +2356,7 @@
             </div>
             <div class="flex flex-col items-end gap-1.5 shrink-0 pt-0.5">
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="completeTodo(event, '${t.id}', '${escapeHtml(displayText).replace(/'/g, "\\'")}', ${pts})" class="smooth-btn text-emerald-300 hover:text-emerald-200 font-bold px-2 py-1 bg-emerald-950/80 rounded-lg text-[11px] whitespace-nowrap">✓ Erledigen</button>
+                <button type="button" onclick="completeTodo(event, '${t.id}', '${escapeHtml(displayText).replace(/'/g, "\\\\'")}', ${pts})" class="smooth-btn text-emerald-300 hover:text-emerald-200 font-bold px-2 py-1 bg-emerald-950/80 rounded-lg text-[11px] whitespace-nowrap">✓ Erledigen</button>
                 <button type="button" onclick="confirmDeleteTodo('${t.id}')" class="smooth-btn text-slate-500 hover:text-red-400 px-1.5 py-1 text-xs" title="To-Do löschen">✕</button>
               </div>
               ${canSplit ? `
@@ -2724,3 +2729,9 @@
   </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("index.html erfolgreich erstellt.")
