@@ -384,6 +384,125 @@
         scroll-behavior: auto !important;
       }
     }
+
+    /* --- FEINSCHLIFF & VIBE (v3.15) --- */
+    /* 1. To-Do-Liste: feiner vertikaler Farbstrich links */
+    .todo-panel-accent {
+      position: relative;
+      overflow: hidden;
+    }
+    .todo-panel-accent::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.85), rgba(16, 185, 129, 0.35), rgba(251, 191, 36, 0.45));
+      pointer-events: none;
+    }
+
+    /* 2. Familien-Chat: sanfter Lichtkegel von unten nach oben + Mini-Funken beim Senden */
+    .chat-panel-glow {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(110% 55% at 50% 108%, rgba(16, 185, 129, 0.14) 0%, rgba(52, 211, 153, 0.04) 48%, transparent 74%),
+        rgba(15, 23, 42, 0.42);
+    }
+    @keyframes chatSparkPop {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+      30% { opacity: 1; transform: translate(var(--sx), var(--sy)) scale(1.1); }
+      100% { opacity: 0; transform: translate(calc(var(--sx) * 1.4), calc(var(--sy) * 1.5 - 12px)) scale(0.6); }
+    }
+    .chat-send-spark {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 0.75rem;
+      animation: chatSparkPop 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 3. Verlauf: dünner, gestrichelter Zeitstrahl links neben den Einträgen */
+    .activity-timeline {
+      position: relative;
+      padding-left: 14px;
+    }
+    .activity-timeline::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      border-left: 1.5px dashed rgba(52, 211, 153, 0.25);
+      pointer-events: none;
+    }
+    .timeline-item {
+      position: relative;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 16px;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.9);
+      pointer-events: none;
+    }
+
+    /* 4. Sanftes Einrasten im Chat (eigene leicht rechts, Familie leicht links) */
+    .chat-msg-mine {
+      margin-left: 14px;
+      border-color: rgba(52, 211, 153, 0.24) !important;
+      background: rgba(6, 78, 59, 0.26) !important;
+    }
+    .chat-msg-other {
+      margin-right: 14px;
+    }
+
+    /* 5. Mini-Ecken / Lesezeichen oben rechts an Karten */
+    .corner-badge {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 9px;
+      line-height: 1;
+      opacity: 0.78;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* 6. Monats-Fortschritts-Faden (2px dezente Linie unter dem Header) */
+    .month-progress-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .month-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.55), rgba(52, 211, 153, 0.85), rgba(251, 191, 36, 0.75));
+      transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 7. Shop-Vorschau mit Leben: sanftes Schweben/Atmen der Aura */
+    @keyframes shopAvatarBreath {
+      0%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+      50% { transform: translateY(-2.5px) scale(1.035); filter: brightness(1.08); }
+    }
+    .shop-preview-alive {
+      display: inline-flex;
+      animation: shopAvatarBreath 4.2s ease-in-out infinite;
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-white" onclick="handleBodyClick(event)">
@@ -483,18 +602,26 @@
     <div class="glass-card w-full max-w-md p-6 rounded-3xl relative fade-in border border-emerald-500/40">
       <div class="flex items-center gap-2 mb-3">
         <span class="text-2xl">✨</span>
-        <h3 class="text-lg font-bold text-emerald-300">Update (v3.14)</h3>
+        <h3 class="text-lg font-bold text-emerald-300">Design-Feinschliff (v3.15)</h3>
       </div>
       <p class="text-xs text-slate-300 mb-4">Das ist neu:</p>
       
       <div class="space-y-2.5 mb-6 text-xs bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
         <div class="flex items-start gap-2">
           <span class="text-emerald-400 font-bold">•</span>
-          <span class="text-slate-200"><b>Staubsaugen (ganzes Haus):</b> Die Aufteilen-Funktion ist bei 30-Pkt-Hausaufgaben wieder automatisch aktiv.</span>
+          <span class="text-slate-200"><b>To-Do-Liste:</b> Feiner Farbstrich links & kompakter „Offen“-Zähler oben rechts.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold">•</span>
+          <span class="text-slate-200"><b>Familien-Chat:</b> Sanfter Lichtkegel am unteren Rand, Mini-Funken beim Senden & dezente Einrückung (eigene rechts, Familie links).</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold">•</span>
+          <span class="text-slate-200"><b>Verlauf & Ecken:</b> Dezenter gestrichelter Zeitstrahl im Verlauf sowie kleine Eck-Badges bei neuen Einträgen und To-Dos mit Punkten.</span>
         </div>
         <div class="flex items-start gap-2">
           <span class="text-amber-300 font-bold">•</span>
-          <span class="text-slate-200"><b>Toggle-Switch für eigene To-Dos:</b> Grau = aus, grün = an. Der Aufteilen-Button erscheint dort nur bei aktivierter Option.</span>
+          <span class="text-slate-200"><b>Monats-Faden & Shop:</b> Feine 2px-Fortschrittslinie unter dem Header, sanft schwebende Shop-Vorschau & faire Kartenpreise (50 / 50 / 55 / 55 🪙).</span>
         </div>
       </div>
 
@@ -651,6 +778,9 @@
           </div>
         </div>
       </div>
+      <div class="month-progress-track w-full" aria-hidden="true" title="Fortschritt des aktuellen Monats">
+        <div id="month-progress-fill" class="month-progress-fill"></div>
+      </div>
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 min-w-0">
@@ -659,23 +789,26 @@
       <div class="lg:col-span-3 space-y-5 sm:space-y-6 min-w-0">
 
         <!-- FAMILIEN TO-DO-LISTE -->
-        <section class="panel-subtle rounded-3xl p-4 sm:p-5 min-w-0">
+        <section class="panel-subtle todo-panel-accent rounded-3xl p-4 sm:p-5 min-w-0">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 class="text-sm font-bold flex items-center gap-1.5">📌 To-Do-Liste</h2>
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-sm font-bold flex items-center gap-1.5 truncate">📌 To-Do-Liste</h2>
+              <span id="todo-open-count" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0 hidden">0 offen</span>
+            </div>
             <button onclick="openTodoModal()" class="smooth-btn px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold shrink-0">+ Hinzufügen</button>
           </div>
           <div id="todo-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
         </section>
 
         <!-- CHAT -->
-        <section class="panel-subtle rounded-3xl p-4 sm:p-5 flex flex-col h-[380px] min-w-0">
+        <section class="panel-subtle chat-panel-glow rounded-3xl p-4 sm:p-5 flex flex-col h-[380px] min-w-0">
           <h2 class="text-sm font-bold mb-3 flex items-center gap-1.5">💬 Familien-Chat</h2>
           <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3 text-xs"></div>
           <form id="chat-form" class="flex gap-2.5 min-w-0" autocomplete="off">
             <input type="text" id="chat-input" required placeholder="Nachricht..."
               autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
               class="w-full min-w-0 flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-white transition" />
-            <button type="submit" class="smooth-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold whitespace-nowrap shrink-0">Senden</button>
+            <button type="submit" id="chat-send-btn" class="smooth-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold whitespace-nowrap shrink-0">Senden</button>
           </form>
         </section>
       </div>
@@ -748,7 +881,7 @@
               </button>
             </div>
           </div>
-          <div id="activity-feed" class="space-y-2.5 overflow-y-auto max-h-[600px] pr-1 text-xs"></div>
+          <div id="activity-feed" class="activity-timeline space-y-2.5 overflow-y-auto max-h-[600px] pr-1 text-xs"></div>
         </section>
       </div>
 
@@ -771,7 +904,7 @@
 
     <div id="shop-preview-card" class="glass-card rounded-3xl p-6 mb-6 text-center relative overflow-hidden">
       <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block mb-3">Deine aktuelle Vorschau</span>
-      <div id="shop-preview-avatar" class="mx-auto mb-3 flex items-center justify-center relative"></div>
+      <div id="shop-preview-avatar" class="shop-preview-alive mx-auto mb-3 flex items-center justify-center relative"></div>
       <h2 id="shop-preview-name" class="text-lg font-bold text-white"></h2>
       <p class="text-xs text-slate-400 mt-1">So sehen dich alle in der Bestenliste, im Chat und im Verlauf!</p>
     </div>
@@ -839,7 +972,7 @@
     const SUPABASE_URL = 'https://gnebmmsararwepwpoeek.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_cUtMwo3RBXrT1cbVSbZsWw_36iYbSXD';
     
-    const CURRENT_VERSION = '3.14';
+    const CURRENT_VERSION = '3.15';
     const PREFS_STORAGE_KEY = 'familypoints_user_prefs_v1';
     const SPLIT_TODOS_STORAGE_KEY = 'familypoints_split_todos_v1';
     const SPLITTABLE_MARKER = ' [[SPLITTABLE]]';
@@ -1172,6 +1305,7 @@
 
     function openSettingsModal() {
       syncSettingsUI();
+      updateMonthProgress();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
@@ -1517,6 +1651,40 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+
+    function updateMonthProgress() {
+      const fill = document.getElementById('month-progress-fill');
+      if (!fill) return;
+      const now = new Date();
+      const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const pct = Math.min(100, Math.max(4, Math.round((now.getDate() / totalDays) * 100)));
+      fill.style.width = `${pct}%`;
+    }
+
+    function triggerChatSendSpark() {
+      const btn = document.getElementById('chat-send-btn');
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const sparks = [
+        { icon: '✨', sx: '-16px', sy: '-18px' },
+        { icon: '·', sx: '14px', sy: '-20px' },
+        { icon: '✨', sx: '2px', sy: '-26px' }
+      ];
+      sparks.forEach(s => {
+        const el = document.createElement('span');
+        el.className = 'chat-send-spark';
+        el.textContent = s.icon;
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.setProperty('--sx', s.sx);
+        el.style.setProperty('--sy', s.sy);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 680);
+      });
     }
 
     function checkChangelog() {
@@ -2427,6 +2595,15 @@
 
     function renderTodos() {
       const container = document.getElementById('todo-list');
+      const countEl = document.getElementById('todo-open-count');
+      if (countEl) {
+        if (todos.length > 0) {
+          countEl.textContent = `${todos.length} offen`;
+          countEl.classList.remove('hidden');
+        } else {
+          countEl.classList.add('hidden');
+        }
+      }
       if (todos.length === 0) {
         container.innerHTML = `<p class="text-[11px] text-slate-500 text-center py-2">Keine offenen To-Dos.</p>`;
         return;
@@ -2451,7 +2628,8 @@
         ].filter(Boolean).join('');
 
         return `
-          <div class="smooth-card ${isNewEntry ? 'pop-in' : ''} flex items-start justify-between p-2.5 sm:p-3 rounded-xl border text-xs gap-2.5 bg-slate-900/60 border-slate-800">
+          <div class="smooth-card relative ${isNewEntry ? 'pop-in' : ''} flex items-start justify-between p-2.5 sm:p-3 rounded-xl border text-xs gap-2.5 bg-slate-900/60 border-slate-800">
+            ${pts > 0 ? '<span class="corner-badge" title="Mit Punkten">🪙</span>' : ''}
             <div class="flex-1 min-w-0 pr-1">
               <span class="text-slate-200 font-medium block break-words">${escapeHtml(displayText)}</span>
               ${pointsBadge}
@@ -2490,6 +2668,7 @@
         return showToast('Chat-Fehler: ' + error.message, true);
       }
 
+      triggerChatSendSpark();
       input.value = '';
       await loadAllData();
     });
@@ -2577,9 +2756,11 @@
         }).join('');
 
         const isPopupOpen = activeReactionPopupId === m.id;
+        const isMineMsg = currentUser && uName === getDisplayName(currentUser.email);
 
         return `
-          <div onclick="handleMessageClick(event, '${m.id}')" class="smooth-card ${isNewEntry ? 'pop-in' : ''} ${isFresh ? 'fresh-highlight' : ''} relative bg-slate-900/50 p-2.5 sm:p-3 rounded-xl border border-slate-800/80 cursor-pointer hover:border-slate-700">
+          <div onclick="handleMessageClick(event, '${m.id}')" class="smooth-card ${isMineMsg ? 'chat-msg-mine' : 'chat-msg-other'} ${isNewEntry ? 'pop-in' : ''} ${isFresh ? 'fresh-highlight' : ''} relative bg-slate-900/50 p-2.5 sm:p-3 rounded-xl border border-slate-800/80 cursor-pointer hover:border-slate-700">
+            ${isFresh ? '<span class="corner-badge text-emerald-300" title="Neu">✦</span>' : ''}
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2 min-w-0">
                 ${renderAvatarBadge(uName, 'sm')}
@@ -2821,7 +3002,8 @@
         const isNewEntry = knownTaskIds !== null && !knownTaskIds.has(String(t.id));
 
         return `
-          <div class="smooth-card ${isNewEntry ? 'pop-in' : ''} ${isFresh ? 'fresh-highlight' : ''} p-2.5 sm:p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-2.5">
+          <div class="smooth-card timeline-item relative ${isNewEntry ? 'pop-in' : ''} ${isFresh ? 'fresh-highlight' : ''} p-2.5 sm:p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-2.5">
+            ${isFresh ? '<span class="corner-badge text-emerald-300" title="Neu">✦</span>' : ''}
             <div class="flex items-start gap-2 min-w-0">
               ${renderAvatarBadge(uName, 'sm')}
               <div class="min-w-0">
