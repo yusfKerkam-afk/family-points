@@ -468,34 +468,61 @@
       margin-right: 14px;
     }
 
-    /* 5. Mini-Ecken / Lesezeichen oben rechts an Karten */
-    .corner-badge {
-      position: absolute;
-      top: 6px;
-      right: 8px;
+    /* 5. Mini-Badges (sauber platziert, keine Überlappung mit X-Buttons) */
+    .corner-badge-inline {
+      display: inline-flex;
+      align-items: center;
       font-size: 13px;
       line-height: 1;
-      opacity: 0.92;
+      opacity: 0.95;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
       pointer-events: none;
       user-select: none;
+    }
+    .todo-coin-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 14px;
+      line-height: 1;
+      opacity: 0.95;
       filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+      pointer-events: none;
+      user-select: none;
     }
 
-    /* 6. Monats-Fortschritts-Faden (2px dezente Linie unter dem Header) */
-    .month-progress-track {
+    /* 6. Monats-Fortschritt (klar erkennbar mit Beschriftung) */
+    .month-progress-wrap {
       width: 100%;
-      height: 2px;
-      background: rgba(148, 163, 184, 0.08);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .month-progress-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: rgba(148, 163, 184, 0.9);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .month-progress-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 9999px;
       overflow: hidden;
-      margin-top: 6px;
-      opacity: 0.72;
     }
     .month-progress-fill {
       height: 100%;
       width: 0%;
       border-radius: 9999px;
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.55), rgba(52, 211, 153, 0.85), rgba(251, 191, 36, 0.75));
+      background: linear-gradient(90deg, #10b981, #34d399, #fbbf24);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
       transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -784,8 +811,12 @@
           </div>
         </div>
       </div>
-      <div class="month-progress-track w-full" aria-hidden="true" title="Fortschritt des aktuellen Monats">
-        <div id="month-progress-fill" class="month-progress-fill"></div>
+      <div class="month-progress-wrap" title="Fortschritt des aktuellen Monats">
+        <span id="month-progress-text" class="month-progress-label">Monat</span>
+        <div class="month-progress-track">
+          <div id="month-progress-fill" class="month-progress-fill"></div>
+        </div>
+        <span id="month-progress-pct" class="month-progress-label text-emerald-300">0%</span>
       </div>
     </header>
 
@@ -1662,11 +1693,17 @@
 
     function updateMonthProgress() {
       const fill = document.getElementById('month-progress-fill');
+      const textEl = document.getElementById('month-progress-text');
+      const pctEl = document.getElementById('month-progress-pct');
       if (!fill) return;
       const now = new Date();
       const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-      const pct = Math.min(100, Math.max(4, Math.round((now.getDate() / totalDays) * 100)));
+      const day = now.getDate();
+      const pct = Math.min(100, Math.max(4, Math.round((day / totalDays) * 100)));
+      const monthName = now.toLocaleDateString('de-DE', { month: 'short' });
       fill.style.width = `${pct}%`;
+      if (textEl) textEl.textContent = `${monthName} • Tag ${day}/${totalDays}`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
     }
 
     function triggerChatSendSpark() {
@@ -1961,6 +1998,7 @@
       document.getElementById('app-view').classList.remove('hidden');
       
       syncSettingsUI();
+      updateMonthProgress();
       setActivityFilter('all');
       renderCategories();
       resetTodoSelection();
@@ -2635,7 +2673,6 @@
 
         return `
           <div class="smooth-card relative ${isNewEntry ? 'pop-in' : ''} flex items-start justify-between p-2.5 sm:p-3 rounded-xl border text-xs gap-2.5 bg-slate-900/60 border-slate-800">
-            ${pts > 0 ? '<span class="corner-badge" title="Mit Punkten">🪙</span>' : ''}
             <div class="flex-1 min-w-0 pr-1">
               <span class="text-slate-200 font-medium block break-words">${escapeHtml(displayText)}</span>
               ${pointsBadge}
@@ -2652,6 +2689,7 @@
                 </button>
               ` : ''}
             </div>
+            ${pts > 0 ? '<span class="todo-coin-badge" title="Mit Punkten">🪙</span>' : ''}
           </div>
         `;
       }).join('');
@@ -2766,14 +2804,14 @@
 
         return `
           <div onclick="handleMessageClick(event, '${m.id}')" class="smooth-card ${isMineMsg ? 'chat-msg-mine' : 'chat-msg-other'} ${isNewEntry ? 'pop-in' : ''} ${isFresh ? 'fresh-highlight' : ''} relative bg-slate-900/50 p-2.5 sm:p-3 rounded-xl border border-slate-800/80 cursor-pointer hover:border-slate-700">
-            ${isFresh ? '<span class="corner-badge text-emerald-300" title="Neu">✦</span>' : ''}
+
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2 min-w-0">
                 ${renderAvatarBadge(uName, 'sm')}
                 <div class="min-w-0 pt-0.5">
                   <div class="flex items-center gap-1.5 mb-1">
                     <span class="font-bold text-emerald-400 leading-none">${escapeHtml(uName)}</span>
-                    ${isFresh ? '<span class="badge-new-once text-[9px] font-semibold text-emerald-300/90 leading-none">• Neu</span>' : ''}
+                    ${isFresh ? '<span class="badge-new-once text-[9px] font-semibold text-emerald-300/90 leading-none inline-flex items-center gap-1">• Neu <span class="corner-badge-inline text-emerald-300">✦</span></span>' : ''}
                   </div>
                   <span class="text-slate-200 break-words block leading-snug">${escapeHtml(m.message)}</span>
                 </div>
@@ -3009,13 +3047,13 @@
 
         return `
           <div class="smooth-card timeline-item relative ${isNewEntry ? 'pop-in' : ''} ${isFresh ? 'fresh-highlight' : ''} p-2.5 sm:p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-2.5">
-            ${isFresh ? '<span class="corner-badge text-emerald-300" title="Neu">✦</span>' : ''}
+
             <div class="flex items-start gap-2 min-w-0">
               ${renderAvatarBadge(uName, 'sm')}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 mb-1">
                   <span class="font-bold text-emerald-400 leading-none truncate">${escapeHtml(uName)}</span>
-                  ${isFresh ? '<span class="badge-new-once text-[9px] font-semibold text-emerald-300/90 leading-none shrink-0">• Neu</span>' : ''}
+                  ${isFresh ? '<span class="badge-new-once text-[9px] font-semibold text-emerald-300/90 leading-none shrink-0 inline-flex items-center gap-1">• Neu <span class="corner-badge-inline text-emerald-300">✦</span></span>' : ''}
                 </div>
                 <p class="text-slate-200 leading-snug break-words">${escapeHtml(t.task_title)}</p>
                 <span class="text-[10px] text-slate-500">${dateTimeStr} Uhr</span>
